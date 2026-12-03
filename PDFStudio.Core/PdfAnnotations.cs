@@ -236,6 +236,9 @@ public static partial class PdfAnnotations
 
     private const int PrintFlag = 4, HiddenFlag = 2;
 
+    internal const string ProtectedMessage = "Este PDF foi protegido contra alterações por quem o criou (senha de permissões). " +
+        "Dá para ler e imprimir, mas não editar nem comentar. Para mudar algo, peça um novo documento a quem o emitiu.";
+
     /// <summary>Abre o PDF para edição (lido da memória, então pode gravar por cima dele mesmo), aplica e salva.</summary>
     internal static void Edit(string input, string output, Action<PdfDocument> edit)
     {
@@ -249,7 +252,7 @@ public static partial class PdfAnnotations
         }
         catch (PdfReaderException ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("Este PDF é protegido por senha; não é possível adicionar comentários nele.", ex);
+            throw new InvalidOperationException(ProtectedMessage, ex);
         }
         using (doc)
         {
@@ -320,8 +323,9 @@ public static partial class PdfAnnotations
     private static bool TryEditIncrementally(byte[] original, string output, Action<PdfDocument> edit)
     {
         PdfDocument doc;
+        // Qualquer erro ao abrir assim (ex.: PDF assinado e protegido, com o índice em partes) = grava do jeito comum.
         try { doc = PdfReader.Open(new MemoryStream(original), PdfDocumentOpenMode.Import); }
-        catch (PdfReaderException) { return false; }
+        catch (Exception ex) when (ex is PdfReaderException or InvalidOperationException) { return false; }
         using (doc)
         {
             if (!DocumentPropertiesService.HasSignatures(doc)) return false;
