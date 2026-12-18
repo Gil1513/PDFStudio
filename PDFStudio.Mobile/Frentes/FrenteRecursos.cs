@@ -1,3 +1,5 @@
+using PDFStudio.Mobile.Recursos;
+
 namespace PDFStudio.Mobile.Frentes;
 
 /// <summary>
@@ -9,5 +11,7 @@ public static class FrenteRecursos
 {
     public static void Registrar(IServiceCollection services)
     {
+        Tema.AplicarNoInicio();
+        AcoesDoVisualizador.Registrar();
     }
 }

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Pages.ConfiguracoesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:r="clr-namespace:PDFStudio.Mobile.Recursos"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
+    Title="Configurações"
+    Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+        <r:BarraTitulo Titulo="Configurações" Voltar="OnVoltar" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,0,16,32" Spacing="8">
+
+                <Label x:Name="RotuloAparencia" Text="Aparência" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}"
+                       Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="16,12">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Tema" Style="{StaticResource Corpo}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Border x:Name="TemaAuto" HeightRequest="48" StrokeThickness="0" SemanticProperties.Description="Tema automático">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Label x:Name="TemaAutoTexto" Text="Automático" HorizontalOptions="Center" VerticalOptions="Center" FontSize="15" />
+                                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTemaAuto" /></Border.GestureRecognizers>
+                            </Border>
+                            <Border x:Name="TemaClaro" Grid.Column="1" HeightRequest="48" StrokeThickness="0" SemanticProperties.Description="Tema claro">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Label x:Name="TemaClaroTexto" Text="Claro" HorizontalOptions="Center" VerticalOptions="Center" FontSize="15" />
+                                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTemaClaro" /></Border.GestureRecognizers>
+                            </Border>
+                            <Border x:Name="TemaEscuro" Grid.Column="2" HeightRequest="48" StrokeThickness="0" SemanticProperties.Description="Tema escuro">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Label x:Name="TemaEscuroTexto" Text="Escuro" HorizontalOptions="Center" VerticalOptions="Center" FontSize="15" />
+                                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnTemaEscuro" /></Border.GestureRecognizers>
+                            </Border>
+                        </Grid>
+                        <Label Text="Automático segue o tema do celular. As páginas do PDF continuam como são." Style="{StaticResource Legenda}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Fontes" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <r:LinhaAcao x:Name="LinhaFontes" Icone="fonte" Texto="Fontes do app" Legenda="Contando as famílias…" ComSeta="True" Tocada="OnFontes" />
+                </Border>
+
+                <Label Text="Sobre" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="0">
+                        <r:LinhaAcao x:Name="LinhaVersao" Icone="info" Texto="PDF Studio para Android" />
+                        <BoxView HeightRequest="1" Color="{t:Tema Borda}" Margin="16,0,0,0" />
+                        <r:LinhaAcao Icone="escudo" Texto="Licenças de código aberto" ComSeta="True" Tocada="OnLicencas" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

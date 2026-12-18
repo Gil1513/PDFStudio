@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Recursos.LicencasPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:r="clr-namespace:PDFStudio.Mobile.Recursos"
+    Title="Licenças"
+    Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+        <r:BarraTitulo Titulo="Licenças de código aberto" Voltar="OnVoltar" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="Conteudo" Padding="16,12,16,32" Spacing="8" />
+        </ScrollView>
+    </Grid>
+</ContentPage>

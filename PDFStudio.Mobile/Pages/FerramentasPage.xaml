@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Pages.FerramentasPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:r="clr-namespace:PDFStudio.Mobile.Recursos"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
+    Title="Ferramentas">
+
+    <Grid RowDefinitions="Auto,*">
+        <r:BarraTitulo Titulo="Ferramentas" ComVoltar="False" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,0,16,32" Spacing="8">
+
+                <Label Text="Converter" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="0">
+                        <r:LinhaAcao Icone="arq_imagem" Texto="PDF em imagens" Tocada="OnFerramenta" />
+                        <BoxView HeightRequest="1" Color="{t:Tema Borda}" Margin="16,0,0,0" />
+                        <r:LinhaAcao Icone="camera" Texto="Fotos em PDF" Legenda="Da galeria ou da câmera" Tocada="OnFerramenta" />
+                        <BoxView HeightRequest="1" Color="{t:Tema Borda}" Margin="16,0,0,0" />
+                        <r:LinhaAcao Icone="arq_word" Texto="PDF em Word" Tocada="OnFerramenta" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Arquivo" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="0">
+                        <r:LinhaAcao Icone="juntar" Texto="Juntar PDFs" Tocada="OnFerramenta" />
+                        <BoxView HeightRequest="1" Color="{t:Tema Borda}" Margin="16,0,0,0" />
+                        <r:LinhaAcao Icone="dividir" Texto="Dividir PDF" Tocada="OnFerramenta" />
+                        <BoxView HeightRequest="1" Color="{t:Tema Borda}" Margin="16,0,0,0" />
+                        <r:LinhaAcao Icone="comprimir" Texto="Comprimir" Tocada="OnFerramenta" />
+                        <BoxView HeightRequest="1" Color="{t:Tema Borda}" Margin="16,0,0,0" />
+                        <r:LinhaAcao Icone="ocr" Texto="Reconhecer texto (OCR)" Tocada="OnFerramenta" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Vários arquivos de uma vez" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <r:LinhaAcao Icone="lote" Texto="Lote" Legenda="Comprimir, assinar, numerar, marca d'água…" ComSeta="True" Tocada="OnFerramenta" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView
+    x:Class="PDFStudio.Mobile.Recursos.BarraTitulo"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup">
+
+    <VerticalStackLayout Spacing="0">
+        <Grid ColumnDefinitions="Auto,*" HeightRequest="56" Padding="4,0,4,0" BackgroundColor="{t:Tema Superficie}">
+            <Grid x:Name="BotaoVoltar" WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Voltar">
+                <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnVoltar" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Label x:Name="TituloLabel" Grid.Column="1" Style="{StaticResource TituloTela}" VerticalOptions="Center" Margin="12,0,0,0"
+                   LineBreakMode="TailTruncation" MaxLines="1" SemanticProperties.HeadingLevel="Level1" />
+        </Grid>
+        <BoxView HeightRequest="1" Color="{t:Tema Borda}" />
+    </VerticalStackLayout>
+</ContentView>

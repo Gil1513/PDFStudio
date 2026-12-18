@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView
+    x:Class="PDFStudio.Mobile.Recursos.LinhaAcao"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup">
+
+    <Grid ColumnDefinitions="Auto,*,Auto" MinimumHeightRequest="56" Padding="16,8">
+        <c:Icone x:Name="IconeEsquerda" Cor="{t:Tema Texto}" VerticalOptions="Center" Margin="0,0,16,0" />
+        <VerticalStackLayout x:Name="Textos" Grid.Column="1" VerticalOptions="Center" Spacing="2">
+            <Label x:Name="TextoLabel" Style="{StaticResource Corpo}" />
+            <Label x:Name="LegendaLabel" Style="{StaticResource Legenda}" IsVisible="False" />
+        </VerticalStackLayout>
+        <Label x:Name="ValorLabel" Grid.Column="2" Style="{StaticResource Legenda}" VerticalOptions="Center" IsVisible="False" />
+        <c:Icone x:Name="Seta" Grid.Column="2" Nome="seta_dir" Cor="{t:Tema TextoSuave}" VerticalOptions="Center" IsVisible="False" />
+    </Grid>
+</ContentView>
