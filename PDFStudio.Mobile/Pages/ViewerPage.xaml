@@ -128,7 +128,7 @@
         <!-- Painel acima da barra de modos (IViewerHost.ShowPanel), ex.: leitor de voz -->
         <ContentView x:Name="Painel" Grid.Row="3" IsVisible="False" />
 
-        <!-- Barra de modos: só "Ler" vale no M1 -->
+        <!-- Barra de modos: "Ler" é o próprio visualizador; os outros ficam ativos quando registrados em Services/ViewerModes -->
         <Grid Grid.Row="4" RowDefinitions="1,72" BackgroundColor="{t:Tema Superficie}">
             <BoxView HeightRequest="1" Color="{t:Tema Borda}" />
             <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*">
@@ -139,25 +139,37 @@
                     </Border>
                     <Label Text="Ler" Style="{StaticResource RotuloFerramenta}" TextColor="{t:Tema Texto}" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Comentar, indisponível">
+                <VerticalStackLayout x:Name="ModoComentar" ClassId="Comentar" Grid.Column="1" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Comentar, indisponível">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnModo" />
+                    </VerticalStackLayout.GestureRecognizers>
                     <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
                         <c:Icone Nome="comentar" Cor="{t:Tema TextoSuave}" />
                     </Border>
                     <Label Text="Comentar" Style="{StaticResource RotuloFerramenta}" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Editar, indisponível">
+                <VerticalStackLayout x:Name="ModoEditar" ClassId="Editar" Grid.Column="2" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Editar, indisponível">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnModo" />
+                    </VerticalStackLayout.GestureRecognizers>
                     <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
                         <c:Icone Nome="editar" Cor="{t:Tema TextoSuave}" />
                     </Border>
                     <Label Text="Editar" Style="{StaticResource RotuloFerramenta}" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Assinar, indisponível">
+                <VerticalStackLayout x:Name="ModoAssinar" ClassId="Assinar" Grid.Column="3" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Assinar, indisponível">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnModo" />
+                    </VerticalStackLayout.GestureRecognizers>
                     <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
                         <c:Icone Nome="assinar" Cor="{t:Tema TextoSuave}" />
                     </Border>
                     <Label Text="Assinar" Style="{StaticResource RotuloFerramenta}" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Grid.Column="4" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Organizar, indisponível">
+                <VerticalStackLayout x:Name="ModoOrganizar" ClassId="Organizar" Grid.Column="4" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Organizar, indisponível">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnModo" />
+                    </VerticalStackLayout.GestureRecognizers>
                     <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
                         <c:Icone Nome="organizar" Cor="{t:Tema TextoSuave}" />
                     </Border>

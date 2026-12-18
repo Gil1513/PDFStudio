@@ -22,6 +22,9 @@ public static class MauiProgram
         Frentes.FrenteDocumento.Registrar(builder.Services);
         Frentes.FrenteInicio.Registrar(builder.Services);
         Frentes.FrenteRecursos.Registrar(builder.Services);
+        Frentes.FrenteComentar.Registrar(builder.Services);
+        Frentes.FrenteOrganizar.Registrar(builder.Services);
+        Frentes.FrenteConverter.Registrar(builder.Services);
 
 #if DEBUG
         builder.Logging.AddDebug();

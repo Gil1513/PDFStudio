@@ -538,8 +538,45 @@ public partial class ViewerPage : ContentPage, IViewerHost
         Carregando.IsVisible = false;
         BotaoMais.IsVisible = ViewerActions.All.Count > 0;
         BotaoBusca.IsVisible = true;
+        AtivarModos();
         ViewerActions.RaiseOpened(this);
         return true;
+    }
+
+    // ---------------------------------------------------------------- barra de modos (Services/ViewerModes)
+
+    /// <summary>Liga os botões dos modos que alguma parte do app registrou.</summary>
+    private void AtivarModos()
+    {
+        foreach (var botao in new[] { ModoComentar, ModoEditar, ModoAssinar, ModoOrganizar })
+        {
+            bool existe = ViewerModes.Find(botao.ClassId) is not null;
+            botao.IsEnabled = existe;
+            botao.Opacity = existe ? 1 : 0.4;
+            SemanticProperties.SetDescription(botao, existe ? botao.ClassId : $"{botao.ClassId}, indisponível");
+        }
+    }
+
+    private bool _entrandoNoModo;
+
+    private async void OnModo(object? sender, TappedEventArgs e)
+    {
+        if (_entrandoNoModo || !_carregou || sender is not VisualElement { ClassId: { } nome }) return;
+        if (ViewerModes.Find(nome) is not { } modo) return;
+        _entrandoNoModo = true;
+        try
+        {
+            await modo.Enter(this);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"PDFStudio: modo {nome} falhou: {ex}");
+            ShowMessage($"Não foi possível abrir {nome}.");
+        }
+        finally
+        {
+            _entrandoNoModo = false;
+        }
     }
 
     private async Task FalharAsync(string mensagem)
