@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 
@@ -97,6 +98,43 @@ public static class PdfPasswords
         using var doc = OpenForChange(input, password);
         doc.SecurityHandler.SetEncryptionToNoneAndResetPasswords();
         PdfOperations.SaveSafely(doc, output);
+    }
+
+    /// <summary>
+    /// PDF travado só por senha de permissões (abre sem senha, mas marcado como "não pode alterar", como os da
+    /// Carteira de Trabalho Digital/eSocial): devolve em <paramref name="unlocked"/> uma cópia sem a trava, para
+    /// poder editar. O conteúdo já abre sem senha nenhuma, então a trava não guarda nada; só impede o editor de
+    /// gravar por cima. A cópia é montada página a página num documento novo, então a assinatura antiga (que a
+    /// edição invalidaria de qualquer jeito) não vem junto. Devolve false quando há senha para ABRIR — aí não dá
+    /// sem a senha — ou quando a cópia não pôde ser montada.
+    /// </summary>
+    internal static bool TryUnlockRestricted(byte[] bytes, [NotNullWhen(true)] out byte[]? unlocked)
+    {
+        unlocked = null;
+        try
+        {
+            using var src = PdfLoad.Open(new MemoryStream(bytes), PdfDocumentOpenMode.Import);
+            using var dst = new PdfDocument();
+            for (int i = 0; i < src.PageCount; i++) dst.AddPage(src.Pages[i]);
+            CopyInfo(src, dst);
+            using var ms = new MemoryStream();
+            dst.Save(ms, closeStream: false);
+            unlocked = ms.ToArray();
+            return true;
+        }
+        catch (Exception ex) when (ex is PdfReaderException or InvalidOperationException or NotSupportedException
+                                       or FormatException or ArgumentException or IOException)
+        {
+            return false; // senha para abrir, arquivo estragado, estrutura que não dá para remontar…
+        }
+    }
+
+    /// <summary>Leva as informações do documento (título, autor…) para a cópia, só os campos que são texto.</summary>
+    private static void CopyInfo(PdfDocument src, PdfDocument dst)
+    {
+        foreach (string key in src.Info.Elements.Keys.ToList())
+            if (src.Info.Elements[key] is PdfString s)
+                dst.Info.Elements[key] = new PdfString(s.Value, s.Encoding);
     }
 
     /// <summary>Abre para alterar. Precisa da senha "dona" (a de permissões, ou a única senha que houver).</summary>

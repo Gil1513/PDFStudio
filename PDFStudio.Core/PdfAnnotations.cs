@@ -252,7 +252,11 @@ public static partial class PdfAnnotations
         }
         catch (PdfReaderException ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException(ProtectedMessage, ex);
+            // Travado só por senha de permissões (abre sem senha): tira a trava numa cópia e edita ela. A assinatura
+            // antiga não vem junto — e a edição a invalidaria de qualquer jeito. Se tiver senha para ABRIR, aí não dá.
+            if (!PdfPasswords.TryUnlockRestricted(original, out byte[]? unlocked))
+                throw new InvalidOperationException(ProtectedMessage, ex);
+            doc = PdfLoad.Open(new MemoryStream(unlocked), PdfDocumentOpenMode.Modify);
         }
         using (doc)
         {

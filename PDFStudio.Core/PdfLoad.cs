@@ -2,6 +2,7 @@ using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using PdfSharp.Pdf;
+using PdfSharp.Pdf.Advanced;
 using PdfSharp.Pdf.IO;
 
 namespace PDFStudio.Core;
@@ -35,10 +36,64 @@ public static class PdfLoad
         }
     }
 
-    private static PdfDocument Raw(byte[] bytes, string? password, PdfDocumentOpenMode mode) =>
-        string.IsNullOrEmpty(password)
+    private static PdfDocument Raw(byte[] bytes, string? password, PdfDocumentOpenMode mode)
+    {
+        var doc = string.IsNullOrEmpty(password)
             ? PdfReader.Open(new MemoryStream(bytes), mode)
             : PdfReader.Open(new MemoryStream(bytes), password, mode);
+        RemoveNullEntries(doc);
+        CleanInfo(doc);
+        return doc;
+    }
+
+    /// <summary>
+    /// Tira de todos os dicionários os campos que valem null (ex.: "/AcroForm null" e "/Perms null" no catálogo,
+    /// gravados pelo iText 2.1.7 em documentos como os do eSocial/Dataprev). Para o PDF, um campo null é o mesmo
+    /// que um campo ausente, mas o PDFsharp trata como presente e falha ao editar ou assinar
+    /// ("An item with the same key has already been added", "Object is not a string"). Listas não mudam:
+    /// nelas null tem posição e significado (ex.: destino [página /XYZ null null null]).
+    /// </summary>
+    private static void RemoveNullEntries(PdfDocument doc)
+    {
+        foreach (var obj in doc.Internals.GetAllObjects()) Clean(obj, 0);
+
+        static void Clean(PdfItem? item, int depth)
+        {
+            if (depth > 32) return; // só itens diretos (sem seguir referências), então não há ciclos; é só um limite de segurança
+            if (item is PdfDictionary dict)
+            {
+                foreach (string key in dict.Elements.Keys.ToList())
+                {
+                    var value = dict.Elements[key];
+                    if (value is null or PdfNull || value is PdfReference { Value: null or PdfNullObject }) dict.Elements.Remove(key);
+                    else Clean(value, depth + 1);
+                }
+            }
+            else if (item is PdfArray array)
+            {
+                foreach (var element in array.Elements) Clean(element, depth + 1);
+            }
+        }
+    }
+
+    private static readonly string[] TextInfoKeys =
+        ["/Title", "/Author", "/Subject", "/Keywords", "/Creator", "/Producer", "/CreationDate", "/ModDate"];
+
+    /// <summary>
+    /// Tira das informações do documento os campos que deveriam ser texto e não são. O PDFsharp não consegue
+    /// salvar com eles ("GetString: Object is not a string").
+    /// </summary>
+    internal static void CleanInfo(PdfDocument doc)
+    {
+        var info = doc.Info.Elements;
+        foreach (string key in info.Keys.ToList())
+        {
+            var value = info[key] is PdfReference r ? r.Value : info[key];
+            bool isNull = value is null or PdfNull or PdfNullObject;
+            bool notText = TextInfoKeys.Contains(key) && value is not (PdfString or PdfStringObject or PdfName);
+            if (isNull || notText) info.Remove(key);
+        }
+    }
 
     private static bool IsPasswordProblem(Exception ex) =>
         ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase);

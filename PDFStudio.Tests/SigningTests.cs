@@ -11,7 +11,7 @@ namespace PDFStudio.Tests;
 
 public class SigningTests
 {
-    private const string Password = "senha123";
+    public const string Password = "senha123";
 
     /// <summary>Cria um certificado autoassinado .pfx de teste.</summary>
     public static string CreatePfx(string dir, string name = "Fulano de Tal", string password = Password, int validDays = 365)

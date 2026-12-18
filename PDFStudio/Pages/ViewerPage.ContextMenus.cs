@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using PDFStudio.Controls;
 using PDFStudio.Core;
 using PDFStudio.Services;
@@ -17,7 +18,8 @@ public sealed partial class ViewerPage
 {
     private async Task ShowContextMenuAsync(DrawingSurface surface, PageSlot slot, Point p)
     {
-        if (IsOnCopySelection(surface, p)) { ShowTextMenu(surface, slot, p); return; }
+        var markup = await MarkupAt(slot, p); // realce/sublinhado/risco sob o cursor (para "Mudar a cor"/"Remover")
+        if (IsOnCopySelection(surface, p)) { ShowTextMenu(surface, slot, p, markup); return; }
 
         if (DisplayPath is not null)
         {
@@ -27,11 +29,12 @@ public sealed partial class ViewerPage
             if (words.Where(w => w.DistanceTo(x, y) < 1).OrderBy(w => w.DistanceTo(x, y)).FirstOrDefault() is { } word)
             {
                 SetCopySelection(surface, slot, [word]); // clicou numa palavra: ela fica selecionada
-                ShowTextMenu(surface, slot, p);
+                ShowTextMenu(surface, slot, p, markup);
                 return;
             }
         }
         ClearCopySelection();
+        if (markup is not null) { ShowTextMenu(surface, slot, p, markup); return; } // realce sobre espaço em branco
         ShowPageMenu(surface, slot, p);
     }
 
@@ -45,7 +48,7 @@ public sealed partial class ViewerPage
 
     // ---------------- Texto ----------------
 
-    private void ShowTextMenu(DrawingSurface surface, PageSlot slot, Point p)
+    private void ShowTextMenu(DrawingSurface surface, PageSlot slot, Point p, AnnotationInfo? markup = null)
     {
         var selected = _copySelected;
         string text = PdfTextLayout.TextOf(selected).Trim();
@@ -55,15 +58,80 @@ public sealed partial class ViewerPage
         menu.Items.Add(MenuItem("Copiar", "", CopySelectedText, keys: "Ctrl+C"));
         menu.Items.Add(MenuItem("Selecionar todo o texto da página", "", () => _ = SelectAllTextAsync(surface, slot)));
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(MenuItem("Realçar", "", () => _ = MarkSelectionAsync(slot, AnnotationKind.Highlight)));
-        menu.Items.Add(MenuItem("Sublinhar", "", () => _ = MarkSelectionAsync(slot, AnnotationKind.Underline)));
-        menu.Items.Add(MenuItem("Riscar", "", () => _ = MarkSelectionAsync(slot, AnnotationKind.StrikeOut)));
+        menu.Items.Add(MarkupColorSubMenu(slot, "Realçar", AnnotationKind.Highlight));
+        menu.Items.Add(MarkupColorSubMenu(slot, "Sublinhar", AnnotationKind.Underline));
+        menu.Items.Add(MarkupColorSubMenu(slot, "Riscar", AnnotationKind.StrikeOut));
+        if (markup is not null)
+        {
+            if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
+            string noun = markup.Kind switch
+            {
+                AnnotationKind.Highlight => "realce",
+                AnnotationKind.Underline => "sublinhado",
+                _ => "risco",
+            };
+            var changeColor = new MenuFlyoutSubItem { Text = "Mudar a cor", Icon = new FontIcon { Glyph = "" } };
+            foreach (var (name, hex) in Palette)
+            {
+                var it = new MenuFlyoutItem { Text = name, Icon = ColorDot(hex) };
+                it.Click += (_, _) => _ = ChangeMarkupColorAsync(markup, hex);
+                changeColor.Items.Add(it);
+            }
+            menu.Items.Add(changeColor);
+            menu.Items.Add(MenuItem($"Remover {noun}", "", () => _ = RemoveMarkupAsync(markup, noun)));
+        }
         if (text.Length > 0)
         {
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(MenuItem($"Pesquisar \"{shortText}\" no documento", "", () => SearchFor(text)));
         }
+        if (menu.Items.Count == 0) return;
         menu.ShowAt(surface, new FlyoutShowOptions { Position = p });
+    }
+
+    /// <summary>Submenu "Realçar/Sublinhar/Riscar" com uma cor por item; o ícone mostra a cor atual da ferramenta.</summary>
+    private MenuFlyoutSubItem MarkupColorSubMenu(PageSlot slot, string label, AnnotationKind kind)
+    {
+        string current = kind == AnnotationKind.Highlight ? App.Settings.HighlightColor : App.Settings.CommentColor;
+        var sub = new MenuFlyoutSubItem { Text = label, Icon = ColorDot(current) };
+        foreach (var (name, hex) in Palette)
+        {
+            var it = new MenuFlyoutItem { Text = name, Icon = ColorDot(hex) };
+            it.Click += (_, _) => _ = MarkSelectionAsync(slot, kind, hex);
+            sub.Items.Add(it);
+        }
+        return sub;
+    }
+
+    /// <summary>Ícone de bolinha na cor dada (para os menus de cor).</summary>
+    private static FontIcon ColorDot(string hex)
+    {
+        var c = AnnotationColor.FromHex(hex);
+        return new FontIcon { Glyph = "", Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, c.R, c.G, c.B)) };
+    }
+
+    /// <summary>A marcação (realce/sublinhado/risco) sob o ponto do clique direito, se houver.</summary>
+    private async Task<AnnotationInfo?> MarkupAt(PageSlot slot, Point p)
+    {
+        if (DisplayPath is null) return null;
+        List<AnnotationInfo> list;
+        try { list = await CommentsForMove(); } catch (Exception) { return null; }
+        double x = p.X / DipsPerPoint, y = p.Y / DipsPerPoint, tol = 2 / Zoom;
+        return list.LastOrDefault(a => a.PageIndex == slot.Index && !a.Hidden
+            && a.Kind is AnnotationKind.Highlight or AnnotationKind.Underline or AnnotationKind.StrikeOut
+            && x >= a.X - tol && x <= a.X + a.Width + tol && y >= a.Y - tol && y <= a.Y + a.Height + tol);
+    }
+
+    /// <summary>Troca a cor de uma marcação existente.</summary>
+    private async Task ChangeMarkupColorAsync(AnnotationInfo markup, string hex) =>
+        await ApplyEditAsync((input, output) => PdfAnnotations.SetColor(input, markup.PageIndex, markup.Index,
+            AnnotationColor.FromHex(hex), output), label: "Mudar cor");
+
+    /// <summary>Remove uma marcação existente (realce, sublinhado ou risco).</summary>
+    private async Task RemoveMarkupAsync(AnnotationInfo markup, string noun)
+    {
+        if (await ApplyEditAsync((input, output) => PdfAnnotations.Delete(input, markup.PageIndex, markup.Index, output), label: $"Remover {noun}"))
+            ShowStatus(InfoBarSeverity.Success, $"{char.ToUpper(noun[0])}{noun[1..]} removido", "Use Desfazer (Ctrl+Z) se quiser trazê-lo de volta.");
     }
 
     private async Task SelectAllTextAsync(DrawingSurface surface, PageSlot slot)
@@ -73,15 +141,23 @@ public sealed partial class ViewerPage
         SetCopySelection(surface, slot, words);
     }
 
-    /// <summary>Realça, sublinha ou risca o texto selecionado (com as cores das ferramentas de comentário).</summary>
-    private async Task MarkSelectionAsync(PageSlot slot, AnnotationKind kind)
+    /// <summary>
+    /// Realça, sublinha ou risca o texto selecionado. <paramref name="colorHex"/> escolhe a cor; sem ela, usa a
+    /// última cor da ferramenta (realce tem a sua própria). Quando a cor é escolhida, ela vira a nova cor padrão.
+    /// </summary>
+    private async Task MarkSelectionAsync(PageSlot slot, AnnotationKind kind, string? colorHex = null)
     {
         var selected = _copySelected;
         if (selected.Count == 0) return;
+        if (colorHex is not null)
+        {
+            if (kind == AnnotationKind.Highlight) App.Settings.HighlightColor = colorHex; else App.Settings.CommentColor = colorHex;
+            App.Settings.Save();
+        }
         var lines = PdfTextLayout.LineRects(selected);
         string text = PdfTextLayout.TextOf(selected);
         int page = slot.Index;
-        var color = AnnotationColor.FromHex(kind == AnnotationKind.Highlight ? App.Settings.HighlightColor : App.Settings.CommentColor);
+        var color = AnnotationColor.FromHex(colorHex ?? (kind == AnnotationKind.Highlight ? App.Settings.HighlightColor : App.Settings.CommentColor));
         var style = new AnnotationStyle(color, LineWidth: 1);
         string author = App.Settings.CommentAuthor;
         ClearCopySelection();

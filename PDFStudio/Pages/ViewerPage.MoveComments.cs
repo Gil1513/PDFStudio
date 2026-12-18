@@ -80,12 +80,9 @@ public sealed partial class ViewerPage
             if (hit is null) { surface.ReleasePointerCaptures(); ClearCommentSelection(); return; }
             if (!PdfAnnotations.CanMove(hit.Kind))
             {
+                // Não se move (realce, sublinhado, risco…), mas pode ser selecionado para excluir com Delete.
                 surface.ReleasePointerCaptures();
-                ClearCommentSelection();
-                ShowStatus(InfoBarSeverity.Informational, "Este comentário não se move",
-                    hit.Kind is AnnotationKind.Highlight or AnnotationKind.Underline or AnnotationKind.StrikeOut
-                        ? "Realces, sublinhados e riscos acompanham o texto da página. Para trocar, exclua e marque de novo."
-                        : "O PDF Studio não sabe mover este tipo de comentário.");
+                SelectComment(surface, slot, hit);
                 return;
             }
             SelectComment(surface, slot, hit);
@@ -194,8 +191,21 @@ public sealed partial class ViewerPage
         }
         PlaceMoveFrame();
         ToolHintText.Text = PdfAnnotations.CanResize(a.Kind)
-            ? "Arraste para mover; puxe os cantos para mudar o tamanho (Shift mantém a proporção). Esc tira a seleção."
-            : "Arraste para mover a nota. Esc tira a seleção.";
+            ? "Arraste para mover; puxe os cantos para mudar o tamanho (Shift mantém a proporção). Delete exclui; Esc tira a seleção."
+            : PdfAnnotations.CanMove(a.Kind)
+                ? "Arraste para mover a nota. Delete exclui; Esc tira a seleção."
+                : "Pressione Delete para excluir. Esc tira a seleção.";
+    }
+
+    /// <summary>Delete/Backspace com um comentário selecionado na ferramenta "Mover comentários": exclui.</summary>
+    private async void CommentKey_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (_tool?.Mode != DrawMode.MoveComment || _textEditor is not null || _moveSel is not { } sel) return;
+        if (e.Key is not (Windows.System.VirtualKey.Delete or Windows.System.VirtualKey.Back)) return;
+        e.Handled = true;
+        ClearCommentSelection();
+        if (await ApplyEditAsync((input, output) => PdfAnnotations.Delete(input, sel.PageIndex, sel.Index, output), label: "Excluir comentário"))
+            ShowStatus(InfoBarSeverity.Success, "Comentário excluído", "Use Desfazer (Ctrl+Z) se quiser trazê-lo de volta.");
     }
 
     /// <summary>Desenha o contorno e as alças na caixa atual (alças com tamanho fixo na tela, qualquer que seja o zoom).</summary>

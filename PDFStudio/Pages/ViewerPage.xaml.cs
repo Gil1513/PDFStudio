@@ -127,7 +127,12 @@ public sealed partial class ViewerPage : Page
         InitCommentsPanel();
         PreviewKeyDown += CopyKey_PreviewKeyDown;
         PreviewKeyDown += BlockKey_PreviewKeyDown;
+        PreviewKeyDown += CommentKey_PreviewKeyDown;
+        _statusTimer.Tick += (_, _) => { _statusTimer.Stop(); StatusBar.IsOpen = false; };
     }
+
+    /// <summary>Fecha sozinho os avisos passageiros (ex.: "Texto copiado") depois de alguns segundos.</summary>
+    private readonly DispatcherTimer _statusTimer = new();
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -974,7 +979,16 @@ public sealed partial class ViewerPage : Page
         _statusAction = action;
         StatusAction.Content = actionText;
         StatusAction.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;
+        // Reabre do zero: uma segunda cópia logo em seguida reaparece e dá o retorno de que copiou de novo.
+        _statusTimer.Stop();
+        StatusBar.IsOpen = false;
         StatusBar.IsOpen = true;
+        // Sucesso e informação (sem botão de ação) somem sozinhos; erros e avisos ficam até a pessoa fechar.
+        if (action is null && severity is InfoBarSeverity.Success or InfoBarSeverity.Informational)
+        {
+            _statusTimer.Interval = TimeSpan.FromSeconds(4);
+            _statusTimer.Start();
+        }
     }
 
     private void StatusAction_Click(object sender, RoutedEventArgs e) => _statusAction?.Invoke();
