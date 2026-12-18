@@ -57,6 +57,14 @@ Atalhos de teclado e botão direito do PC viram botões visíveis, toque longo e
    `ActivityResults` + `ACTION_OPEN_DOCUMENT`), Salvar no aparelho (`Resultados.SalvarComoAsync`), Remover. Abrir um
    anexo: só os seguros (`IsRisky` → recusar com mensagem), compartilhando-o para outro app.
 8. Tudo por `host.ApplyAsync`, um passo de desfazer por ação.
+9. **Fontes do documento** (pedido do usuário; ⋮ "Fontes do documento", ordem 46, e em "Mais"): como o
+   `ViewerPage.Fonts.cs` do PC — listar as fontes que o PDF usa (`PdfDocumentFonts.List`, nome sem o prefixo de subconjunto
+   com `StripSubset`), dizendo para cada uma se o app **tem** a fonte ou **vai usar outra** no lugar. Para cada fonte que
+   falta, **oferecer baixar** do Google Fontes (`GoogleFonts.DownloadAsync`, como a tela de Fontes da Configurações já faz
+   — reaproveite o jeito de baixar e registrar de `Recursos/FontesPage`, sem editar esse arquivo; depois
+   `PdfFonts.Forget()`), e "Baixar todas as que faltam". Fonte que o Google Fontes não tem: dizer isso claramente e
+   sugerir "Adicionar fonte" (Configurações). Sem rede: mensagem clara. Ao abrir "Editar texto" (item 4) num bloco cuja
+   fonte falta, avisar com um atalho para baixá-la antes de trocar o texto.
 
 ## Frente H — Assinar e proteger (emulador `emulator-5556`)
 
