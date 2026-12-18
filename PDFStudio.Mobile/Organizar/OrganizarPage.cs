@@ -231,8 +231,18 @@ public sealed partial class OrganizarPage : ContentPage
         _geracao++;
         var renderer = _renderer;
         _renderer = null;
-        if (renderer is not null) _ = Task.Run(async () => { try { await renderer.DisposeAsync(); } catch (Exception) { } });
+        string? copia = _copiaExibicao;
+        _copiaExibicao = null;
+        if (renderer is not null || copia is not null)
+            _ = Task.Run(async () =>
+            {
+                try { if (renderer is not null) await renderer.DisposeAsync(); } catch (Exception) { }
+                Comentar.CopiaDeExibicao.Apagar(copia);
+            });
     }
+
+    /// <summary>Cópia com os comentários desenhados (o PdfRenderer não desenha comentários), ou null se o documento não tem comentários.</summary>
+    private string? _copiaExibicao;
 
     /// <summary>Aviso curto no rodapé desta tela (o do visualizador fica escondido atrás dela).</summary>
     private void Avisar(string texto)
@@ -275,9 +285,12 @@ public sealed partial class OrganizarPage : ContentPage
     {
         Descartar();
         var renderer = _criarRenderer();
+        string arquivo = _host.CurrentFile;
+        string exibir = await Comentar.CopiaDeExibicao.PrepararAsync(arquivo);
+        if (exibir != arquivo) _copiaExibicao = exibir;
         try
         {
-            await renderer.OpenAsync(_host.CurrentFile);
+            await renderer.OpenAsync(exibir);
         }
         catch (Exception ex)
         {

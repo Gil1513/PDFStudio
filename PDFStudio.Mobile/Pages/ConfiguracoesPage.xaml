@@ -40,6 +40,18 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <Label Text="Comentários" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="16,12">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Seu nome nos comentários" Style="{StaticResource Corpo}" />
+                        <Entry x:Name="CampoAutor" Placeholder="Ex.: Ana Souza" HeightRequest="48" TextColor="{t:Tema Texto}"
+                               PlaceholderColor="{t:Tema TextoSuave}" BackgroundColor="{t:Tema SuperficieElevada}" ReturnType="Done"
+                               SemanticProperties.Description="Seu nome nos comentários" Unfocused="OnAutorPronto" Completed="OnAutorPronto" />
+                        <Label Text="Aparece como autor dos realces, notas e desenhos que você fizer. Pode deixar em branco." Style="{StaticResource Legenda}" />
+                    </VerticalStackLayout>
+                </Border>
+
                 <Label Text="Fontes" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
                 <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
                     <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>

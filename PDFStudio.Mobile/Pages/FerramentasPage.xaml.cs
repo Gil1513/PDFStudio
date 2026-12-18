@@ -29,6 +29,8 @@ public partial class FerramentasPage : ContentPage
                 case "PDF em Word": await ComPdfAsync(FrenteConverter.ConverterEmWordAsync); break;
                 case "Comprimir": await ComPdfAsync(FrenteConverter.ComprimirArquivoAsync); break;
                 case "Fotos em PDF": await ImagensParaPdf.CriarDeImagensAsync(this, camera: false); break;
+                case "Juntar PDFs": await Organizar.FerramentasOrganizar.JuntarArquivosAsync(this); break;
+                case "Dividir PDF": await Organizar.FerramentasOrganizar.DividirArquivoAsync(this); break;
                 default: await DisplayAlertAsync(nome, "Chega numa próxima versão.", "OK"); break;
             }
         }

@@ -11,7 +11,11 @@ public partial class ConfiguracoesPage : ContentPage
         InitializeComponent();
         LinhaVersao.Legenda = $"Versão {AppInfo.Current.VersionString}";
         MarcarTema();
+        CampoAutor.Text = Preferences.Default.Get(Comentar.SessaoComentario.ChaveAutor, "");
     }
+
+    private void OnAutorPronto(object? sender, EventArgs e) =>
+        Preferences.Default.Set(Comentar.SessaoComentario.ChaveAutor, (CampoAutor.Text ?? "").Trim());
 
     protected override async void OnAppearing()
     {

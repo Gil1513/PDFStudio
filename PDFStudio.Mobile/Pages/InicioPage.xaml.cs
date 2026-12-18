@@ -69,5 +69,18 @@ public partial class InicioPage : ContentPage
 
     private async void OnAbrirPdf(object? sender, TappedEventArgs e) => await _acoes.AbrirDoAparelhoAsync(this);
 
+    private async void OnEscanear(object? sender, TappedEventArgs e)
+    {
+        try
+        {
+            await Converter.ImagensParaPdf.CriarDeImagensAsync(this, camera: true);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            await DisplayAlertAsync("Escanear com a câmera", "Não foi possível abrir a câmera. Tente de novo.", "OK");
+        }
+    }
+
     private async void OnConfiguracoes(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("configuracoes");
 }

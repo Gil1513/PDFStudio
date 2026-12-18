@@ -50,9 +50,13 @@ public sealed class Miniaturas(Func<IPageRenderer> criarRenderer)
         {
             if (File.Exists(destino)) return destino;
             await using var renderer = criarRenderer();
+            string? copia = null;
             try
             {
-                await renderer.OpenAsync(caminho, ct);
+                // O PdfRenderer não desenha comentários: a miniatura sai da cópia com eles desenhados (se houver).
+                string exibir = await Comentar.CopiaDeExibicao.PrepararAsync(caminho);
+                if (exibir != caminho) copia = exibir;
+                await renderer.OpenAsync(exibir, ct);
                 if (renderer.PageCount == 0) throw new IOException("sem páginas");
                 var imagem = await renderer.RenderAsync(0, LarguraPx, ct);
                 if (imagem is not StreamImageSource fluxo) throw new IOException("imagem sem fluxo");
@@ -72,6 +76,14 @@ public sealed class Miniaturas(Func<IPageRenderer> criarRenderer)
                 System.Diagnostics.Debug.WriteLine($"PDFStudio: sem miniatura para {caminho}: {ex.Message}");
                 _falhas.Add(destino);
                 return null;
+            }
+            finally
+            {
+                if (copia is not null)
+                {
+                    await renderer.DisposeAsync();
+                    Comentar.CopiaDeExibicao.Apagar(copia);
+                }
             }
         }
         finally
