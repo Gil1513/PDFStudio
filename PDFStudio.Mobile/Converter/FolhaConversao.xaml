@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Converter.FolhaConversao"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:r="clr-namespace:PDFStudio.Mobile.Recursos"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <r:BarraTitulo x:Name="Barra" Voltar="OnVoltar" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,8,16,24" Spacing="8">
+                <!-- 1. opções da ferramenta (montadas por quem abre a folha) -->
+                <VerticalStackLayout x:Name="Opcoes" Spacing="8" />
+
+                <!-- 2. andamento -->
+                <VerticalStackLayout x:Name="Andamento" IsVisible="False" Spacing="16" Padding="0,40,0,0">
+                    <Label x:Name="AndamentoTexto" Style="{StaticResource TituloSecao}" HorizontalTextAlignment="Center"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <ActivityIndicator x:Name="Girando" IsRunning="False" IsVisible="False" Color="{t:Tema Acao}" HeightRequest="40" WidthRequest="40" />
+                    <ProgressBar x:Name="AndamentoBarra" ProgressColor="{t:Tema Acao}" />
+                    <Label x:Name="AndamentoDetalhe" Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" />
+                    <Button x:Name="BotaoCancelar" Text="Cancelar" Style="{StaticResource BotaoSecundario}" Clicked="OnCancelar" />
+                </VerticalStackLayout>
+
+                <!-- 3. resultado -->
+                <VerticalStackLayout x:Name="Resultado" IsVisible="False" Spacing="12" Padding="0,24,0,0">
+                    <Grid HorizontalOptions="Center" WidthRequest="64" HeightRequest="64">
+                        <Ellipse x:Name="ResultadoFundo" Fill="{t:Tema AcaoSuave}" />
+                        <c:Icone x:Name="ResultadoIcone" Nome="check" Cor="{t:Tema Sucesso}" WidthRequest="32" HeightRequest="32" />
+                    </Grid>
+                    <Label x:Name="ResultadoTitulo" Style="{StaticResource TituloSecao}" HorizontalTextAlignment="Center"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label x:Name="ResultadoDetalhe" Style="{StaticResource Corpo}" HorizontalTextAlignment="Center" />
+                    <Label x:Name="ResultadoAviso" Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" IsVisible="False"
+                           TextColor="{t:Tema Sucesso}" SemanticProperties.Description="Aviso" />
+                    <VerticalStackLayout x:Name="ResultadoBotoes" Spacing="8" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border x:Name="Rodape" Grid.Row="2" StrokeThickness="0" BackgroundColor="{t:Tema Superficie}" Padding="16,8">
+            <Button x:Name="BotaoAcao" Style="{StaticResource BotaoPrimario}" Clicked="OnAcao" />
+        </Border>
+    </Grid>
+</ContentPage>

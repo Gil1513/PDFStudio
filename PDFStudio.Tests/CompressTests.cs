@@ -135,6 +135,40 @@ public class CompressTests
         Assert.Equal(0, result.ImagesReduced);
     }
 
+    [Theory]
+    [InlineData(3, "/DeviceRGB")]  // codificador que só grava JPG colorido (Android): a imagem passa a ser RGB
+    [InlineData(0, "/DeviceGray")] // sem aviso: continua como era
+    public void GrayImage_TurnsRgb_OnlyWhenTheShrinkerSaysItReturnedColor(int components, string expectedColorSpace)
+    {
+        string dir = TestPdfs.TempDir();
+        string png = TestImages.Png(Path.Combine(dir, "foto.png"), 1200, 900);
+        string input = Path.Combine(dir, "cinza.pdf");
+        ImagesToPdf.Create([png], ImagePageSize.A4, ImageMargin.None, input);
+        using (var doc = PdfReader.Open(input, PdfDocumentOpenMode.Modify))
+        {
+            var image = doc.Internals.GetAllObjects().OfType<PdfDictionary>()
+                .First(d => d.Elements.GetName("/Subtype") == "/Image" && d.Elements.GetName("/Type") != "/Mask");
+            image.Elements.Remove("/Filter");
+            image.Elements.Remove("/DecodeParms");
+            image.Elements.Remove("/SMask");
+            image.Elements.SetName("/ColorSpace", "/DeviceGray");
+            image.Stream!.Value = new byte[1200 * 900];
+            doc.Save(input);
+        }
+        string output = Path.Combine(dir, "saida.pdf");
+        PdfImageData? received = null;
+
+        var result = PdfCompressor.Compress(input, output, CompressLevel.Medium, (img, _, _) =>
+        {
+            received = img;
+            return new ShrunkImage([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 0xFF, 0xD9], 600, 450, components);
+        });
+
+        Assert.Equal(1, result.ImagesReduced);
+        Assert.Equal(1, received!.Components);
+        Assert.Equal(expectedColorSpace, Images(output).Single().Elements.GetName("/ColorSpace"));
+    }
+
     private static List<PdfDictionary> Images(string path)
     {
         var doc = PdfReader.Open(path, PdfDocumentOpenMode.Import);

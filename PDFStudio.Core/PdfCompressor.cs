@@ -22,8 +22,12 @@ public enum CompressLevel
 /// </summary>
 public sealed record PdfImageData(byte[] Data, bool IsJpeg, int Width, int Height, int Components);
 
-/// <summary>A imagem reduzida, já em JPG.</summary>
-public sealed record ShrunkImage(byte[] Jpeg, int Width, int Height);
+/// <summary>
+/// A imagem reduzida, já em JPG. <paramref name="Components"/>: quantas cores por pixel o JPG tem (1 = cinza, 3 = RGB);
+/// 0 = as mesmas da imagem original. Um codificador que só grava JPG colorido (Android) devolve 3 para uma imagem cinza,
+/// e o compressor troca o espaço de cor da imagem no PDF para RGB.
+/// </summary>
+public sealed record ShrunkImage(byte[] Jpeg, int Width, int Height, int Components = 0);
 
 /// <summary>Tamanho antes e depois, e quantas imagens foram reduzidas.</summary>
 public sealed record CompressResult(long Before, long After, int ImagesReduced)
@@ -167,6 +171,7 @@ public static class PdfCompressor
         image.Stream.Value = result.Jpeg;
         e.SetName("/Filter", "/DCTDecode");
         e.Remove("/DecodeParms");
+        if (result.Components == 3 && components == 1) e.SetName("/ColorSpace", "/DeviceRGB");
         e.SetInteger("/Width", result.Width);
         e.SetInteger("/Height", result.Height);
         e.SetInteger("/BitsPerComponent", 8);
