@@ -9,21 +9,78 @@
 
     <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
 
-        <!-- Barra superior: voltar, nome e o menu "⋮" (ações registradas em Services/ViewerActions). -->
-        <Grid x:Name="BarraSuperior" ColumnDefinitions="Auto,*,Auto" HeightRequest="56" Padding="8,0,4,0" BackgroundColor="{t:Tema Superficie}">
-            <Grid WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Voltar">
-                <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnVoltar" />
-                </Grid.GestureRecognizers>
+        <!-- Barra superior: voltar, nome, pesquisar, desfazer/refazer e o menu "⋮" (ações registradas em Services/ViewerActions). -->
+        <Grid>
+            <Grid x:Name="BarraSuperior" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" HeightRequest="56" Padding="8,0,4,0" BackgroundColor="{t:Tema Superficie}">
+                <Grid WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Voltar">
+                    <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnVoltar" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+                <Label x:Name="NomeArquivo" Grid.Column="1" FontSize="17" TextColor="{t:Tema Texto}" VerticalOptions="Center"
+                       LineBreakMode="TailTruncation" MaxLines="1" Margin="4,0,0,0" />
+                <Grid x:Name="BotaoBusca" Grid.Column="2" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Pesquisar no documento">
+                    <c:Icone Nome="busca" Cor="{t:Tema Texto}" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnBuscar" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+                <Grid x:Name="BotaoDesfazer" Grid.Column="3" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Desfazer">
+                    <c:Icone x:Name="IconeDesfazer" Nome="desfazer" Cor="{t:Tema Texto}" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDesfazer" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+                <Grid x:Name="BotaoRefazer" Grid.Column="4" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Refazer">
+                    <c:Icone x:Name="IconeRefazer" Nome="refazer" Cor="{t:Tema Texto}" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRefazer" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+                <Grid x:Name="BotaoMais" Grid.Column="5" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Mais opções">
+                    <c:Icone Nome="mais" Cor="{t:Tema Texto}" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnMais" />
+                    </Grid.GestureRecognizers>
+                </Grid>
             </Grid>
-            <Label x:Name="NomeArquivo" Grid.Column="1" FontSize="17" TextColor="{t:Tema Texto}" VerticalOptions="Center"
-                   LineBreakMode="TailTruncation" MaxLines="1" Margin="4,0,0,0" />
-            <Grid x:Name="BotaoMais" Grid.Column="2" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Mais opções">
-                <c:Icone Nome="mais" Cor="{t:Tema Texto}" />
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnMais" />
-                </Grid.GestureRecognizers>
+
+            <!-- Pesquisa: no lugar do título -->
+            <Grid x:Name="BarraBusca" IsVisible="False" RowDefinitions="56,44" BackgroundColor="{t:Tema Superficie}">
+                <Grid ColumnDefinitions="Auto,*,Auto" Padding="8,0,4,0">
+                    <Grid WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Fechar a pesquisa">
+                        <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnFecharBusca" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                    <Entry x:Name="CampoBusca" Grid.Column="1" Placeholder="Pesquisar no documento" ReturnType="Search"
+                           ClearButtonVisibility="WhileEditing" TextColor="{t:Tema Texto}" PlaceholderColor="{t:Tema TextoSuave}"
+                           BackgroundColor="Transparent" FontSize="17" VerticalOptions="Center"
+                           SemanticProperties.Description="Texto a pesquisar" TextChanged="OnBuscaMudou" Completed="OnBuscaConfirmar" />
+                    <Grid Grid.Column="2" WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Opções da pesquisa">
+                        <c:Icone Nome="mais" Cor="{t:Tema Texto}" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnOpcoesBusca" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Padding="16,0,4,0">
+                    <Label x:Name="ContadorBusca" FontSize="14" TextColor="{t:Tema TextoSuave}" VerticalOptions="Center" />
+                    <Grid x:Name="BotaoAnterior" Grid.Column="1" WidthRequest="48" HeightRequest="44" SemanticProperties.Description="Resultado anterior">
+                        <c:SetaBusca Cima="True" Cor="{t:Tema Texto}" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBuscaAnterior" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                    <Grid x:Name="BotaoProximo" Grid.Column="2" WidthRequest="48" HeightRequest="44" SemanticProperties.Description="Próximo resultado">
+                        <c:SetaBusca Cor="{t:Tema Texto}" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBuscaProximo" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
             </Grid>
         </Grid>
         <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
@@ -133,6 +190,19 @@
                         <Button Text="Cancelar" Style="{StaticResource BotaoSecundario}" Clicked="OnSenhaCancelar" />
                         <Button x:Name="BotaoAbrir" Grid.Column="1" Text="Abrir" Style="{StaticResource BotaoPrimario}" Clicked="OnSenhaConfirmar" />
                     </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="FolhaSair" IsVisible="False" VerticalOptions="End" Padding="16,16,16,24" StrokeThickness="0"
+                    BackgroundColor="{t:Tema Superficie}">
+                <Border.StrokeShape><RoundRectangle CornerRadius="16,16,0,0" /></Border.StrokeShape>
+                <Border.Shadow><Shadow Brush="Black" Offset="0,-6" Radius="10" Opacity="0.2" /></Border.Shadow>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Salvar alterações?" Style="{StaticResource TituloSecao}" />
+                    <Label Text="Você mudou este documento. Se sair sem salvar, as alterações se perdem." Style="{StaticResource Legenda}" />
+                    <Button Text="Salvar" Style="{StaticResource BotaoPrimario}" Clicked="OnSairSalvar" />
+                    <Button Text="Descartar alterações" Style="{StaticResource BotaoSecundario}" Clicked="OnSairDescartar" />
+                    <Button Text="Cancelar" Style="{StaticResource BotaoSecundario}" Clicked="OnSairCancelar" />
                 </VerticalStackLayout>
             </Border>
 

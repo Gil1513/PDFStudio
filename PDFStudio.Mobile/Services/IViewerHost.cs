@@ -40,4 +40,27 @@ public interface IViewerHost
 
     /// <summary>Avisa curto no rodapé (some sozinho).</summary>
     void ShowMessage(string text);
+
+    // ------------------------------------------------------------ edição (frente A)
+
+    /// <summary>
+    /// Altera o PDF: <paramref name="operation"/> recebe (arquivo atual, arquivo novo) e grava o novo com uma função do Core.
+    /// Roda fora da tela principal, recarrega as páginas mantendo a página atual e mostra um erro claro se falhar.
+    /// Cada chamada vira um passo de desfazer, com o nome <paramref name="label"/> (ex.: "Girar página").
+    /// </summary>
+    Task ApplyAsync(Action<string, string> operation, string label);
+
+    /// <summary>Há alterações ainda não salvas.</summary>
+    bool HasChanges { get; }
+
+    Task UndoAsync();
+
+    Task RedoAsync();
+
+    /// <summary>Grava no arquivo de onde o documento veio (ou, sem permissão para isso, pergunta onde salvar uma cópia).
+    /// Devolve false se não salvou (cancelou ou deu erro).</summary>
+    Task<bool> SaveAsync();
+
+    /// <summary>Pergunta onde salvar uma cópia e grava lá. Devolve false se não salvou.</summary>
+    Task<bool> SaveCopyAsync();
 }

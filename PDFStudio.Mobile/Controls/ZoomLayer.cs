@@ -49,6 +49,14 @@ public sealed class ZoomLayer : Grid
         if (escala > 1.01) MudarEscala(escala, fx, fy);
     }
 
+    /// <summary>Leva o modo zoom (já aberto) a um ponto de uma página, na escala atual; troca de página se preciso.</summary>
+    public void IrPara(PageItem item, double fx, double fy)
+    {
+        if (!IsVisible) return;
+        if (_base is null || _base.Index != item.Index || _base.Destaques != item.Destaques) _base = item;
+        MudarEscala(_escala, fx, fy);
+    }
+
     public void Fechar()
     {
         if (!IsVisible) return;

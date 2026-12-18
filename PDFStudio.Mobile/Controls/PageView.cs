@@ -1,4 +1,5 @@
-using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Graphics;
+using PDFStudio.Mobile.Services.Documento;
 
 namespace PDFStudio.Mobile.Controls;
 
@@ -18,12 +19,16 @@ public sealed class PageView : ContentView
     public event EventHandler<PagePointEventArgs>? DoubleTapped;
 
     private readonly Image _imagem = new() { Aspect = Aspect.Fill, InputTransparent = true };
+    private readonly GraphicsView _marcas = new() { InputTransparent = true };
+    private readonly MarcasDesenho _desenho = new();
     private CancellationTokenSource? _cts;
+    private DestaquesBusca? _ouvindo;
 
 
     public PageView()
     {
-        var quadro = new Grid { BackgroundColor = Colors.White, Children = { _imagem } };
+        var quadro = new Grid { BackgroundColor = Colors.White, Children = { _imagem, _marcas } };
+        _marcas.Drawable = _desenho;
         quadro.Shadow = new Shadow { Brush = Brush.Black, Offset = new Point(0, 1), Radius = 4, Opacity = 0.25f };
         Content = quadro;
 
@@ -36,8 +41,12 @@ public sealed class PageView : ContentView
         quadro.GestureRecognizers.Add(duplo);
 
 
-        Loaded += (_, _) => { if (Item is not null && _imagem.Source is null) Desenhar(); };
-        Unloaded += (_, _) => _cts?.Cancel();
+        Loaded += (_, _) =>
+        {
+            if (Item is not null && _imagem.Source is null) Desenhar();
+            Ouvir(Item?.Destaques);
+        };
+        Unloaded += (_, _) => { _cts?.Cancel(); Ouvir(null); };
     }
 
     private static double Fracao(double v, double total) => total <= 0 ? 0.5 : Math.Clamp(v / total, 0, 1);
@@ -45,12 +54,59 @@ public sealed class PageView : ContentView
     private void AoTrocarItem(PageItem? antigo, PageItem? novo)
     {
         _cts?.Cancel();
+        Ouvir(novo?.Destaques);
+        AtualizarMarcas();
         if (novo is null) { _imagem.Source = null; return; }
         WidthRequest = novo.WidthDp;
         HeightRequest = novo.HeightDp;
         // Mesma página em outro tamanho (zoom): a imagem antiga fica esticada até a nítida chegar.
         if (antigo is null || antigo.Index != novo.Index || antigo.Renderer != novo.Renderer) _imagem.Source = null;
         Desenhar();
+    }
+
+    private void Ouvir(DestaquesBusca? quem)
+    {
+        if (ReferenceEquals(_ouvindo, quem)) return;
+        if (_ouvindo is not null) _ouvindo.Mudou -= AoMudarDestaques;
+        _ouvindo = quem;
+        if (_ouvindo is not null) _ouvindo.Mudou += AoMudarDestaques;
+    }
+
+    private void AoMudarDestaques(object? sender, EventArgs e) => Dispatcher.Dispatch(AtualizarMarcas);
+
+    private void AtualizarMarcas()
+    {
+        var item = Item;
+        _desenho.Caixas = item?.Destaques is { } d ? d.DaPagina(item.Index).ToList() : [];
+        _desenho.TamanhoPagina = item is null ? default : item.Renderer.PageSize(item.Index);
+        _marcas.Invalidate();
+    }
+
+    /// <summary>Pinta os resultados da pesquisa sobre a página. As caixas vêm em pontos PDF e são escaladas para o tamanho na tela.</summary>
+    private sealed class MarcasDesenho : IDrawable
+    {
+        public List<(PDFStudio.Core.SearchBox Caixa, bool EAtual)> Caixas = [];
+        public SizeF TamanhoPagina;
+
+        public void Draw(ICanvas canvas, RectF dirty)
+        {
+            if (Caixas.Count == 0 || TamanhoPagina.Width <= 0) return;
+            float k = dirty.Width / TamanhoPagina.Width;
+            var normal = (Application.Current?.Resources["MarcaAmarelo"] as Color ?? Colors.Yellow).WithAlpha(0.55f);
+            var atual = (Application.Current?.Resources["MarcaLaranja"] as Color ?? Colors.Orange).WithAlpha(0.8f);
+            foreach (var (c, eAtual) in Caixas)
+            {
+                var r = new RectF((float)c.X * k - 1, (float)c.Y * k - 1, (float)c.Width * k + 2, (float)c.Height * k + 2);
+                canvas.FillColor = eAtual ? atual : normal;
+                canvas.FillRoundedRectangle(r, 2);
+                if (eAtual)
+                {
+                    canvas.StrokeColor = Colors.Black.WithAlpha(0.45f);
+                    canvas.StrokeSize = 1.5f;
+                    canvas.DrawRoundedRectangle(r, 2);
+                }
+            }
+        }
     }
 
     private async void Desenhar()
