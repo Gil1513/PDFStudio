@@ -72,11 +72,14 @@ public static partial class PdfSigning
         PdfFonts.Ensure();
     }
 
+    /// <summary>Como abrir o .pfx neste sistema (EphemeralKeySet onde o .NET aceita).</summary>
+    internal static X509KeyStorageFlags KeyFlags() => PlatformRules.KeyFlags();
+
     public static X509Certificate2 LoadCertificate(string pfxPath, string? password)
     {
         try
         {
-            return X509CertificateLoader.LoadPkcs12FromFile(pfxPath, password, X509KeyStorageFlags.EphemeralKeySet);
+            return X509CertificateLoader.LoadPkcs12FromFile(pfxPath, password, KeyFlags());
         }
         catch (CryptographicException ex)
         {

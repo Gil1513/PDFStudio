@@ -65,6 +65,7 @@ public static class PdfAttachments
     /// </summary>
     public static void MarkAsFromElsewhere(string file)
     {
+        if (!OperatingSystem.IsWindows()) return; // fora do Windows ":Zone.Identifier" viraria um arquivo de nome estranho
         try
         {
             File.WriteAllText(file + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n");

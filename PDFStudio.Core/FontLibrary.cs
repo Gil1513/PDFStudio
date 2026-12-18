@@ -64,7 +64,7 @@ public static class FontLibrary
             if (_scanned) return;
             foreach (var folder in new[] { AppFontsFolder, DownloadedFontsFolder })
                 if (Directory.Exists(folder))
-                    foreach (var file in Directory.EnumerateFiles(folder, "*.ttf")) Register(file);
+                    foreach (var file in PlatformRules.EnumerateByExtension(folder, "*.ttf")) Register(file);
             _available = null;
             _scanned = true;
         }
@@ -139,7 +139,7 @@ public static class FontLibrary
         string compact = family.Replace(" ", "");
         foreach (var folder in new[] { AppFontsFolder, DownloadedFontsFolder })
             if (Directory.Exists(folder))
-                foreach (var file in Directory.EnumerateFiles(folder, "*.ttf"))
+                foreach (var file in PlatformRules.EnumerateByExtension(folder, "*.ttf"))
                 {
                     string name = Path.GetFileNameWithoutExtension(file);
                     if (name.Equals(compact + "-Regular", StringComparison.OrdinalIgnoreCase)

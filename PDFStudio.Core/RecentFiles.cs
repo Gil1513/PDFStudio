@@ -25,7 +25,7 @@ public sealed class RecentFilesStore
     /// <summary>Máximo de arquivos SEM estrela mantidos; os com estrela nunca saem sozinhos.</summary>
     public const int MaxUnstarred = 100;
 
-    private static readonly StringComparer PathComparer = StringComparer.OrdinalIgnoreCase;
+    private static readonly StringComparer PathComparer = PlatformRules.PathComparer;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     private readonly string _storePath;

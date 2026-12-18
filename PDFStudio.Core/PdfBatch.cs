@@ -132,8 +132,8 @@ public static partial class PdfBatch
     public static bool NeedsSuffix(IEnumerable<string> inputs, string? outputFolder, string suffix, string extension = ".pdf") =>
         string.IsNullOrWhiteSpace(suffix) && inputs.Any(i => Path.GetExtension(i).Equals(extension, StringComparison.OrdinalIgnoreCase)) &&
         (outputFolder is null || inputs.Any(i =>
-            string.Equals(Path.GetFullPath(Path.GetDirectoryName(i) ?? ""), Path.GetFullPath(outputFolder).TrimEnd('\\', '/'),
-                StringComparison.OrdinalIgnoreCase)));
+            string.Equals(Path.GetFullPath(Path.GetDirectoryName(i) ?? ""), Path.TrimEndingDirectorySeparator(Path.GetFullPath(outputFolder)),
+                PlatformRules.PathComparison)));
 
     private static string FriendlyError(Exception ex)
     {

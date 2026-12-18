@@ -101,7 +101,7 @@ public static class PdfCompressor
     }
 
     private static bool SameFile(string a, string b) =>
-        string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+        PlatformRules.SamePath(a, b);
 
     /// <summary>Compacta (Flate) um fluxo que está gravado sem compactação nenhuma.</summary>
     private static void Deflate(PdfDictionary dict)

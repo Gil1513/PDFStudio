@@ -392,7 +392,7 @@ public static class PdfTextEditor
     }
 
     private static bool SamePath(string a, string b) =>
-        string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+        PlatformRules.SamePath(a, b);
 
     /// <summary>O deslocamento da tela (dx, dy) em pontos do PDF, já com a rotação da página.</summary>
     private static (double X, double Y) PdfShift(PdfPage page, double dx, double dy)

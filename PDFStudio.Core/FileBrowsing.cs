@@ -216,7 +216,7 @@ public sealed class FolderHistory
     /// <summary>Entrou numa pasta: o "avançar" que havia se perde. A mesma pasta de novo não repete.</summary>
     public void Visit(string folder)
     {
-        if (Current is { } current && string.Equals(current, folder, StringComparison.OrdinalIgnoreCase)) return;
+        if (Current is { } current && string.Equals(current, folder, PlatformRules.PathComparison)) return;
         if (_position < _items.Count - 1) _items.RemoveRange(_position + 1, _items.Count - _position - 1);
         _items.Add(folder);
         _position = _items.Count - 1;

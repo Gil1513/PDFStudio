@@ -199,7 +199,7 @@ public static class FontFiles
     private static string? Save(byte[] data, FontFileInfo info, string folder)
     {
         Directory.CreateDirectory(folder);
-        foreach (var existing in Directory.EnumerateFiles(folder, "*.ttf"))
+        foreach (var existing in PlatformRules.EnumerateByExtension(folder, "*.ttf"))
             if (new FileInfo(existing).Length == data.Length && File.ReadAllBytes(existing).AsSpan().SequenceEqual(data)) return existing;
 
         string baseName = $"{Safe(info.Family)}-{Safe(info.Style)}";
