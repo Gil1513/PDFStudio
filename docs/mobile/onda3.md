@@ -48,6 +48,16 @@ Atalhos de teclado e botão direito do PC viram botões visíveis, toque longo e
    (arrastar o bloco selecionado → `Move`). Mostre os contornos dos blocos da página enquanto a ferramenta está ativa
    (como as guias do PC, `PdfBlockGuides`). Mensagem clara quando a fonte do PDF não permite trocar o texto (o PC tem a
    regra — copie).
+   **Pedido do usuário — igual ao programa do PC (`ViewerPage.EditAll.cs`):** o texto trocado sai com **a mesma fonte,
+   tamanho, cor, negrito/itálico, linha de base e espaço entre linhas** do original (é o que `PdfTextEditor.Replace` faz
+   com `fontFamily = null`; não force outra fonte). A folha de edição mostra a fonte, o tamanho e a cor detectados
+   (`ContentBlock.FontFamily/FontSize/Color/Bold/Italic`) e só troca algo se a pessoa mudar ali. Se a fonte original não
+   está no app: avise antes ("Esta fonte não está no app; o texto vai sair em X") com o atalho para baixá-la (item 9) e,
+   depois de baixar, troque com a fonte certa. Use `TextEditResult` para avisar quando foi preciso cobrir o texto antigo
+   com branco. Traga também o que o modo "Editar tudo" do PC tem e faz sentido no toque: selecionar vários blocos,
+   Apagar, Copiar, Separar linhas (`SplitLines`), mover blocos (inclusive para outra página, `MoveToPage`). Confira o
+   resultado com `adb pull` + `PdfContentBlocks.Detect` no PC: a fonte, o tamanho e a cor do bloco novo têm de bater
+   com os do original.
 5. **Link** (`AddLink`): escolher área → folha "Endereço da web" ou "Página deste documento"; `NormalizeUrl`. Tocar num
    link no modo Ler **não** abre nada nesta onda (anote no relatório se for fácil).
 6. **Marca d'água, Cabeçalho e rodapé (com numeração), Fundo:** telas/folhas com as opções do PC (`WatermarkOptions`,
