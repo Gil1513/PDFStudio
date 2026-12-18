@@ -1,11 +1,12 @@
 using Microsoft.Maui.Graphics;
+using PDFStudio.Mobile.Comentar;
 using PDFStudio.Mobile.Services.Documento;
 
 namespace PDFStudio.Mobile.Controls;
 
 /// <summary>
-/// Uma página desenhada: retângulo branco que ganha a imagem quando o renderer termina. É o mesmo controle da lista
-/// e do modo zoom (e, no M7, vai receber a camada de comentários). Guarda o desenho só enquanto está na tela.
+/// Uma página desenhada: retângulo branco que ganha a imagem quando o renderer termina, com a camada de comentários
+/// (<see cref="CamadaPagina"/>) por cima. É o mesmo controle da lista e do modo zoom. Guarda o desenho só enquanto está na tela.
 /// </summary>
 public sealed class PageView : ContentView
 {
@@ -19,42 +20,36 @@ public sealed class PageView : ContentView
     public event EventHandler<PagePointEventArgs>? DoubleTapped;
 
     private readonly Image _imagem = new() { Aspect = Aspect.Fill, InputTransparent = true };
-    private readonly GraphicsView _marcas = new() { InputTransparent = true };
-    private readonly MarcasDesenho _desenho = new();
+    private readonly CamadaPagina _marcas = new();
     private CancellationTokenSource? _cts;
     private DestaquesBusca? _ouvindo;
+    private SessaoComentario? _sessao;
 
 
     public PageView()
     {
         var quadro = new Grid { BackgroundColor = Colors.White, Children = { _imagem, _marcas } };
-        _marcas.Drawable = _desenho;
         quadro.Shadow = new Shadow { Brush = Brush.Black, Offset = new Point(0, 1), Radius = 4, Opacity = 0.25f };
         Content = quadro;
 
-        var duplo = new TapGestureRecognizer { NumberOfTapsRequired = 2 };
-        duplo.Tapped += (_, e) =>
-        {
-            var p = e.GetPosition(quadro) ?? new Point(Width / 2, Height / 2);
-            DoubleTapped?.Invoke(this, new PagePointEventArgs(Item, 2.5, Fracao(p.X, Width), Fracao(p.Y, Height)));
-        };
-        quadro.GestureRecognizers.Add(duplo);
-
+        // O toque duplo vem da camada (o toque nativo dela detecta toque curto, duplo e longo).
+        _marcas.DuploToque += (_, e) => DoubleTapped?.Invoke(this, e);
 
         Loaded += (_, _) =>
         {
             if (Item is not null && _imagem.Source is null) Desenhar();
             Ouvir(Item?.Destaques);
+            OuvirSessao(Item?.Sessao);
         };
-        Unloaded += (_, _) => { _cts?.Cancel(); Ouvir(null); };
+        Unloaded += (_, _) => { _cts?.Cancel(); Ouvir(null); OuvirSessao(null); };
     }
-
-    private static double Fracao(double v, double total) => total <= 0 ? 0.5 : Math.Clamp(v / total, 0, 1);
 
     private void AoTrocarItem(PageItem? antigo, PageItem? novo)
     {
         _cts?.Cancel();
         Ouvir(novo?.Destaques);
+        OuvirSessao(novo?.Sessao);
+        _marcas.Item = novo;
         AtualizarMarcas();
         if (novo is null) { _imagem.Source = null; return; }
         WidthRequest = novo.WidthDp;
@@ -74,39 +69,24 @@ public sealed class PageView : ContentView
 
     private void AoMudarDestaques(object? sender, EventArgs e) => Dispatcher.Dispatch(AtualizarMarcas);
 
+    private void OuvirSessao(SessaoComentario? quem)
+    {
+        if (ReferenceEquals(_sessao, quem)) return;
+        if (_sessao is not null) _sessao.Mudou -= AoMudarSessao;
+        _sessao = quem;
+        if (_sessao is not null) _sessao.Mudou += AoMudarSessao;
+    }
+
+    private void AoMudarSessao(int pagina)
+    {
+        if (pagina < 0 || pagina == Item?.Index) Dispatcher.Dispatch(() => _marcas.Invalidate());
+    }
+
     private void AtualizarMarcas()
     {
         var item = Item;
-        _desenho.Caixas = item?.Destaques is { } d ? d.DaPagina(item.Index).ToList() : [];
-        _desenho.TamanhoPagina = item is null ? default : item.Renderer.PageSize(item.Index);
+        _marcas.Achados = item?.Destaques is { } d ? d.DaPagina(item.Index).ToList() : [];
         _marcas.Invalidate();
-    }
-
-    /// <summary>Pinta os resultados da pesquisa sobre a página. As caixas vêm em pontos PDF e são escaladas para o tamanho na tela.</summary>
-    private sealed class MarcasDesenho : IDrawable
-    {
-        public List<(PDFStudio.Core.SearchBox Caixa, bool EAtual)> Caixas = [];
-        public SizeF TamanhoPagina;
-
-        public void Draw(ICanvas canvas, RectF dirty)
-        {
-            if (Caixas.Count == 0 || TamanhoPagina.Width <= 0) return;
-            float k = dirty.Width / TamanhoPagina.Width;
-            var normal = (Application.Current?.Resources["MarcaAmarelo"] as Color ?? Colors.Yellow).WithAlpha(0.55f);
-            var atual = (Application.Current?.Resources["MarcaLaranja"] as Color ?? Colors.Orange).WithAlpha(0.8f);
-            foreach (var (c, eAtual) in Caixas)
-            {
-                var r = new RectF((float)c.X * k - 1, (float)c.Y * k - 1, (float)c.Width * k + 2, (float)c.Height * k + 2);
-                canvas.FillColor = eAtual ? atual : normal;
-                canvas.FillRoundedRectangle(r, 2);
-                if (eAtual)
-                {
-                    canvas.StrokeColor = Colors.Black.WithAlpha(0.45f);
-                    canvas.StrokeSize = 1.5f;
-                    canvas.DrawRoundedRectangle(r, 2);
-                }
-            }
-        }
     }
 
     private async void Desenhar()

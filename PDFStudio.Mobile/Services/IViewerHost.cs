@@ -63,4 +63,21 @@ public interface IViewerHost
 
     /// <summary>Pergunta onde salvar uma cópia e grava lá. Devolve false se não salvou.</summary>
     Task<bool> SaveCopyAsync();
+
+    // ------------------------------------------------------------ comentar (frente D)
+
+    /// <summary>Tudo do modo Comentar neste documento (ferramenta, seleção, lista de comentários).</summary>
+    Comentar.SessaoComentario Comentarios { get; }
+
+    /// <summary>Põe uma barra de ferramentas no lugar da barra de modos (Ler, Comentar…). Null devolve a barra de modos.</summary>
+    void ShowToolbar(View? bar);
+
+    /// <summary>Barra flutuante no alto do documento (menu da seleção de texto, "Concluir desenho"). Null tira.</summary>
+    void ShowFloatingBar(View? bar);
+
+    /// <summary>Folha inferior com o conteúdo dado (sobe acima do teclado). Null fecha. <paramref name="closed"/> roda quando a folha fecha por toque fora ou voltar.</summary>
+    void ShowSheet(View? content, Action? closed = null);
+
+    /// <summary>Quem está em primeiro plano (o modo Comentar) trata o "voltar" do Android antes do visualizador: devolve true se tratou.</summary>
+    Func<bool>? BackHandler { get; set; }
 }

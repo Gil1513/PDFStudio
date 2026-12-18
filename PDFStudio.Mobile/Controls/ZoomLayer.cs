@@ -57,6 +57,16 @@ public sealed class ZoomLayer : Grid
         MudarEscala(_escala, fx, fy);
     }
 
+    /// <summary>Onde o modo zoom está (página, escala e o ponto da página no centro da tela), para reabri-lo igual depois de recarregar o documento.</summary>
+    public (int Pagina, double Escala, double Fx, double Fy)? Estado()
+    {
+        if (!IsVisible || _base is null) return null;
+        double w = _base.WidthDp * _escala, h = _base.HeightDp * _escala;
+        double fx = w <= 0 ? 0.5 : Math.Clamp((_rolagem.ScrollX + _rolagem.Width / 2 - Margem) / w, 0, 1);
+        double fy = h <= 0 ? 0.5 : Math.Clamp((_rolagem.ScrollY + _rolagem.Height / 2 - Margem) / h, 0, 1);
+        return (_base.Index, _escala, fx, fy);
+    }
+
     public void Fechar()
     {
         if (!IsVisible) return;

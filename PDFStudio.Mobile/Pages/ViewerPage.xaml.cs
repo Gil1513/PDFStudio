@@ -1,4 +1,5 @@
 using PDFStudio.Core;
+using PDFStudio.Mobile.Comentar;
 using PDFStudio.Mobile.Controls;
 using PDFStudio.Mobile.Services;
 using PDFStudio.Mobile.Services.Documento;
@@ -26,6 +27,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
 
     private readonly IFileService _arquivos;
     private readonly DestaquesBusca _destaques = new();
+    private readonly SessaoComentario _comentarios;
     private readonly SemaphoreSlim _portaEdicao = new(1, 1);
     private DocumentoEditavel _doc = new();
     private PasswordState _estado = PasswordState.None;
@@ -45,6 +47,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
     {
         _arquivos = arquivos;
         _renderer = criarRenderer();
+        _comentarios = new SessaoComentario(this);
         InitializeComponent();
         SizeChanged += AoMudarTamanho;
     }
@@ -107,6 +110,39 @@ public partial class ViewerPage : ContentPage, IViewerHost
     }
 
     private void EsconderAviso(object? sender, EventArgs e) => Aviso.IsVisible = false;
+
+    // ---------------------------------------------------------------- comentar: barra de ferramentas, barra flutuante e folha
+
+    public SessaoComentario Comentarios => _comentarios;
+
+    public Func<bool>? BackHandler { get; set; }
+
+    public void ShowToolbar(View? bar)
+    {
+        BarraFerramentas.Content = bar;
+        BarraFerramentas.IsVisible = bar is not null;
+        BarraModos.IsVisible = bar is null;
+    }
+
+    public void ShowFloatingBar(View? bar)
+    {
+        BarraFlutuante.Content = bar;
+        BarraFlutuante.IsVisible = bar is not null;
+    }
+
+    private Action? _folhaFechada;
+
+    public void ShowSheet(View? content, Action? closed = null)
+    {
+        if (content is null)
+        {
+            if (FolhaGenerica.IsVisible) FecharFolha();
+            return;
+        }
+        _folhaFechada = closed;
+        FolhaGenericaRolagem.Content = content;
+        MostrarFolha(FolhaGenerica);
+    }
 
     // ---------------------------------------------------------------- edição
 
@@ -203,10 +239,12 @@ public partial class ViewerPage : ContentPage, IViewerHost
     private async Task<bool> RecarregarAsync(string arquivo)
     {
         int pagina = _paginaAtual;
+        // O modo zoom volta do jeito que estava (mesma página, mesma escala): senão cada comentário feito com zoom o fecharia.
+        var zoom = Zoom.EstaAberto ? Zoom.Estado() : null;
         if (Zoom.EstaAberto) Zoom.Fechar();
         try
         {
-            await _renderer.OpenAsync(arquivo);
+            await AbrirNoRendererAsync(arquivo);
         }
         catch (Exception ex)
         {
@@ -218,8 +256,36 @@ public partial class ViewerPage : ContentPage, IViewerHost
         _palavras = null;
         _palavrasDe = null;
         ConstruirLista(Math.Min(pagina, _renderer.PageCount - 1));
+        if (zoom is { } z && z.Pagina < _itens.Count)
+        {
+            Pilula.IsVisible = false;
+            Zoom.Abrir(_itens[z.Pagina], z.Escala, z.Fx, z.Fy);
+        }
+        _comentarios.AoRecarregar();
         if (BarraBusca.IsVisible) _ = PesquisarAsync(0);
         return true;
+    }
+
+    private string? _copiaExibicao;
+
+    /// <summary>Põe o documento no renderer. O PdfRenderer não desenha comentários, então ele abre uma cópia com os comentários
+    /// achatados (<see cref="CopiaDeExibicao"/>); o resto do app continua lendo <see cref="CurrentFile"/>, o documento de verdade.</summary>
+    private async Task AbrirNoRendererAsync(string arquivo)
+    {
+        string exibir = await CopiaDeExibicao.PrepararAsync(arquivo);
+        try
+        {
+            await _renderer.OpenAsync(exibir);
+        }
+        catch (Exception) when (exibir != arquivo)
+        {
+            CopiaDeExibicao.Apagar(exibir);
+            exibir = arquivo;
+            await _renderer.OpenAsync(arquivo);
+        }
+        string? antiga = _copiaExibicao;
+        _copiaExibicao = exibir != arquivo ? exibir : null;
+        CopiaDeExibicao.Apagar(antiga);
     }
 
     private void AtualizarEdicao()
@@ -266,6 +332,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
     public async Task<bool> SaveAsync()
     {
         if (!_carregou) return false;
+        await _comentarios.ConfirmarPendenteAsync();
         if (!_doc.TemAlteracoes)
         {
             ShowMessage("Não há alterações para salvar.");
@@ -278,6 +345,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
     public async Task<bool> SaveCopyAsync()
     {
         if (!_carregou) return false;
+        await _comentarios.ConfirmarPendenteAsync();
         return await SalvarAsync(copia: true);
     }
 
@@ -523,7 +591,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
     {
         try
         {
-            await _renderer.OpenAsync(arquivo);
+            await AbrirNoRendererAsync(arquivo);
         }
         catch (Exception ex)
         {
@@ -608,7 +676,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
         {
             var tamanho = _renderer.PageSize(i);
             double altura = tamanho.Width <= 0 ? largura * 1.4 : largura * tamanho.Height / tamanho.Width;
-            itens.Add(new PageItem(i, largura, altura, _renderer, _destaques));
+            itens.Add(new PageItem(i, largura, altura, _renderer, _destaques, _comentarios));
         }
         _itens = itens;
         _inicios = new double[itens.Count];
@@ -720,13 +788,22 @@ public partial class ViewerPage : ContentPage, IViewerHost
         FolhaSenha.IsVisible = qual == FolhaSenha;
         FolhaPagina.IsVisible = qual == FolhaPagina;
         FolhaSair.IsVisible = qual == FolhaSair;
+        FolhaGenerica.IsVisible = qual == FolhaGenerica;
         Folha.IsVisible = true;
     }
 
     private void FecharFolha()
     {
         Folha.IsVisible = false;
-        FolhaSenha.IsVisible = FolhaPagina.IsVisible = FolhaSair.IsVisible = false;
+        bool eraGenerica = FolhaGenerica.IsVisible;
+        FolhaSenha.IsVisible = FolhaPagina.IsVisible = FolhaSair.IsVisible = FolhaGenerica.IsVisible = false;
+        if (eraGenerica)
+        {
+            FolhaGenericaRolagem.Content = null;
+            var fechada = _folhaFechada;
+            _folhaFechada = null;
+            fechada?.Invoke();
+        }
         _ = CampoSenha.HideSoftInputAsync(CancellationToken.None);
         _ = CampoPagina.HideSoftInputAsync(CancellationToken.None);
         CampoSenha.Unfocus();
@@ -735,7 +812,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
 
     private void OnToqueFora(object? sender, TappedEventArgs e)
     {
-        if (FolhaPagina.IsVisible) FecharFolha(); // a folha da senha só fecha pelo Cancelar
+        if (FolhaPagina.IsVisible || FolhaGenerica.IsVisible) FecharFolha(); // a folha da senha só fecha pelo Cancelar
         else if (FolhaSair.IsVisible) OnSairCancelar(null, EventArgs.Empty);
     }
 
@@ -833,6 +910,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
     /// <summary>Sai do visualizador; com alterações não salvas, pergunta antes (Salvar / Descartar / Cancelar).</summary>
     private async Task TentarSairAsync(string? destino)
     {
+        await _comentarios.ConfirmarPendenteAsync(); // o desenho que ainda não foi gravado conta como alteração
         if (_doc.TemAlteracoes && !_saindo)
         {
             _destinoPendente = destino;
@@ -885,6 +963,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
             else FecharFolha();
             return true;
         }
+        if (BackHandler?.Invoke() == true) return true;
         if (BarraBusca.IsVisible)
         {
             FecharBusca();
@@ -909,6 +988,7 @@ public partial class ViewerPage : ContentPage, IViewerHost
         // Uma tela por cima (PushModalAsync: Propriedades, Marcadores…) também chega aqui, mas o documento continua aberto.
         if (Navigation.ModalStack.Count > 0 || (args.DestinationPage is { } destino && Navigation.ModalStack.Contains(destino))) return;
         if (_carregou) ViewerActions.RaiseClosed(this);
+        _comentarios.Reiniciar();
         _carregou = false; // o Shell pode reaproveitar esta tela para outro arquivo (ou o mesmo): aí ela recarrega de verdade
         _avisouAlteracao = false;
         _saindo = false;
@@ -918,12 +998,15 @@ public partial class ViewerPage : ContentPage, IViewerHost
         Paginas.ItemsSource = null;
         string[] copias = [.. _copiasTemporarias];
         _copiasTemporarias.Clear();
+        string? exibicao = _copiaExibicao;
+        _copiaExibicao = null;
         var doc = _doc;
         _doc = new DocumentoEditavel();
         _ = Task.Run(async () =>
         {
             await _renderer.DisposeAsync();
             doc.Dispose(); // depois do renderer: ele pode estar lendo uma versão da cópia de trabalho
+            CopiaDeExibicao.Apagar(exibicao);
             foreach (string c in copias) DocumentPreparer.Apagar(c);
         });
     }
