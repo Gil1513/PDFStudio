@@ -43,6 +43,8 @@ public sealed partial class SessaoComentario
         });
     }
 
+    private const int SemAncora = -2;
+
     private int PalavraMaisProxima(int pagina, double x, double y)
     {
         var palavras = PalavrasEmCache(pagina);
@@ -59,6 +61,7 @@ public sealed partial class SessaoComentario
 
     private void AtualizarSelecaoPorArrasto(int pagina, PointF pt)
     {
+        if (_ancora == SemAncora) return;
         if (_ancora < 0) _ancora = PalavraMaisProxima(pagina, _ptInicio.X, _ptInicio.Y); // as palavras chegaram depois do começo
         if (_ancora < 0) return;
         // A alça fica embaixo da linha: procura a palavra um pouco acima do dedo para o dedo não esconder o que se escolhe.

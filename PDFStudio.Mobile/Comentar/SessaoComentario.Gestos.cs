@@ -86,6 +86,8 @@ public sealed partial class SessaoComentario
             case Modo.Marcacao:
                 LimparSelecaoDeTexto();
                 _ancora = PalavraMaisProxima(pagina, ptDown.X, ptDown.Y);
+                // Começou longe de qualquer texto (num espaço em branco, numa imagem): não marca nada, em vez de pegar a palavra mais próxima.
+                if (_ancora >= 0 && PalavrasEmCache(pagina) is { } pals && pals[_ancora].DistanceTo(ptDown.X, ptDown.Y) > vp.DpParaPt(28)) _ancora = SemAncora;
                 break;
             case Modo.AlcaTexto when _selTexto is { } st:
                 _ancora = _alcaEscolhida == 0 ? st.B : st.A;
