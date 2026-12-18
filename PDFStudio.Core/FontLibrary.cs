@@ -44,7 +44,8 @@ public static class FontLibrary
         ["Courier"] = "Liberation Mono",
     };
 
-    public static string AppFontsFolder => Path.Combine(AppContext.BaseDirectory, "Fonts");
+    /// <summary>Pasta das fontes gêmeas. No celular o app aponta para onde as extraiu.</summary>
+    public static string AppFontsFolder { get; set; } = Path.Combine(AppContext.BaseDirectory, "Fonts");
 
     public static string DownloadedFontsFolder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PDFStudio", "Fonts");
@@ -72,7 +73,8 @@ public static class FontLibrary
     /// <summary>Deixa a fonte do arquivo disponível só para este programa. Devolve false se o Windows recusar.</summary>
     public static bool Register(string file)
     {
-        if (!OperatingSystem.IsWindows()) return false;
+        // Fora do Windows não há registro: o FileFontResolver acha o arquivo na próxima varredura (Refresh).
+        if (!OperatingSystem.IsWindows()) return File.Exists(file);
         lock (Gate)
         {
             if (Registered.Contains(file)) return true;

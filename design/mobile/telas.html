@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PDF Studio Mobile — telas de referência</title>
+<style>
+  :root {
+    --fundo:#F4F6FA; --superficie:#FFFFFF; --elevada:#EEF1F7; --borda:#DDE2EC;
+    --texto:#1A1D29; --suave:#5B6275; --acao:#2F6FEB; --sobre-acao:#FFFFFF; --acao-suave:#E3ECFD;
+    --perigo:#C8372D; --sucesso:#1E8E4E; --alerta:#B26A00; --estrela:#E0A11B; --fundo-doc:#C9CED9;
+    --papel:#FFFFFF; --tinta:#2A2E3A; --tinta-clara:#9AA1B3;
+    --m-amarelo:#FFE066; --m-verde:#8CE99A; --m-azul:#74C0FC; --m-rosa:#F783AC; --m-laranja:#FFA94D; --m-vermelho:#FF6B6B;
+    color-scheme: light;
+  }
+  body.escuro {
+    --fundo:#1A1D29; --superficie:#232737; --elevada:#2B3043; --borda:#363C52;
+    --texto:#E8EBF2; --suave:#A3AAC0; --acao:#79A6FF; --sobre-acao:#0E1530; --acao-suave:#24345C;
+    --perigo:#FF8A80; --sucesso:#6FD39A; --alerta:#FFB74D; --estrela:#F5B83D; --fundo-doc:#11131B;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Roboto, "Segoe UI", system-ui, sans-serif; background:#7C8396; color:var(--texto); }
+  body.escuro { background:#0B0C12; }
+  header.galeria { padding:24px 32px 8px; color:#fff; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.galeria h1 { font-size:22px; font-weight:600; margin:0; }
+  header.galeria p { margin:0; opacity:.85; font-size:14px; flex-basis:100%; max-width:80ch; }
+  .alternar { min-height:48px; padding:0 20px; border-radius:24px; border:0; background:#fff; color:#1A1D29; font:500 15px Roboto, system-ui, sans-serif; cursor:pointer; }
+  .alternar:focus-visible, button:focus-visible { outline:3px solid var(--acao); outline-offset:2px; }
+  main { display:flex; flex-wrap:wrap; gap:40px 32px; padding:24px 32px 48px; }
+  figure { margin:0; }
+  figcaption { color:#fff; font-size:14px; margin-top:10px; max-width:390px; line-height:1.45; }
+  figcaption b { display:block; font-size:16px; font-weight:600; }
+
+  /* aparelho */
+  .tel { width:390px; height:844px; background:var(--fundo); border-radius:36px; overflow:hidden; position:relative;
+         display:flex; flex-direction:column; box-shadow:0 0 0 10px #15171F, 0 20px 50px rgba(0,0,0,.35); }
+  .status { height:32px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:0 24px; font-size:13px; font-weight:500; color:var(--texto); background:var(--superficie); }
+  .gesto { height:20px; flex:none; display:flex; justify-content:center; align-items:center; background:var(--superficie); }
+  .gesto i { width:110px; height:4px; border-radius:2px; background:var(--texto); opacity:.5; }
+  svg.ic { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  .barra { height:56px; flex:none; display:flex; align-items:center; gap:4px; padding:0 4px 0 8px; background:var(--superficie); border-bottom:1px solid var(--borda); }
+  .barra h2 { font-size:22px; font-weight:600; margin:0 0 0 8px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .barra h2.doc { font-size:17px; font-weight:500; }
+  .ib { width:48px; height:48px; border-radius:24px; border:0; background:transparent; color:var(--texto); display:grid; place-items:center; cursor:pointer; flex:none; }
+  .ib.ativo { background:var(--acao-suave); color:var(--acao); }
+  .conteudo { flex:1; overflow:hidden; position:relative; }
+
+  /* abas */
+  .abas { height:72px; flex:none; display:flex; background:var(--superficie); border-top:1px solid var(--borda); }
+  .aba { flex:1; border:0; background:transparent; color:var(--suave); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:500 12px Roboto, system-ui, sans-serif; cursor:pointer; }
+  .aba .pilula { width:56px; height:32px; border-radius:16px; display:grid; place-items:center; }
+  .aba.ativa { color:var(--texto); }
+  .aba.ativa .pilula { background:var(--acao-suave); color:var(--acao); }
+
+  /* Início */
+  .sec { padding:16px 16px 0; }
+  .sec h3 { font-size:16px; font-weight:600; margin:0 0 12px; }
+  .continuar { display:flex; gap:16px; background:var(--superficie); border:1px solid var(--borda); border-radius:12px; padding:12px; align-items:center; }
+  .mini { background:var(--papel); border:1px solid var(--borda); border-radius:4px; flex:none; position:relative; overflow:hidden; }
+  .mini::before { content:""; position:absolute; left:12%; right:12%; top:12%; height:6%; background:var(--tinta); opacity:.7; border-radius:1px; }
+  .mini::after { content:""; position:absolute; left:12%; right:12%; top:24%; bottom:14%;
+    background:repeating-linear-gradient(to bottom, var(--tinta-clara) 0 2px, transparent 2px 7px); opacity:.8; }
+  .continuar .mini { width:72px; height:96px; }
+  .continuar .info { flex:1; min-width:0; }
+  .continuar .nome { font-size:16px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .leg { font-size:13px; color:var(--suave); }
+  .progresso { height:4px; background:var(--elevada); border-radius:2px; margin-top:10px; overflow:hidden; }
+  .progresso i { display:block; height:100%; width:60%; background:var(--acao); }
+  .lista { list-style:none; margin:0; padding:0; }
+  .lista li { display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 0; border-bottom:1px solid var(--borda); }
+  .lista li:last-child { border-bottom:0; }
+  .lista .mini { width:40px; height:52px; }
+  .lista .info { flex:1; min-width:0; }
+  .lista .nome { font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .estrela { color:var(--estrela); }
+  .estrela svg { fill:currentColor; }
+  .atalhos { display:flex; gap:8px; padding:16px 16px 0; }
+  .chip { min-height:48px; padding:0 16px; border-radius:24px; border:1px solid var(--borda); background:var(--superficie); color:var(--texto); display:flex; align-items:center; gap:8px; font:500 14px Roboto, system-ui, sans-serif; cursor:pointer; }
+  .fab { position:absolute; right:16px; bottom:16px; height:56px; padding:0 24px 0 18px; border-radius:16px; border:0; background:var(--acao); color:var(--sobre-acao);
+         display:flex; align-items:center; gap:10px; font:600 16px Roboto, system-ui, sans-serif; box-shadow:0 6px 16px rgba(20,40,90,.3); cursor:pointer; }
+
+  /* Visualizador */
+  .doc-area { position:absolute; inset:0; background:var(--fundo-doc); padding:16px 14px; overflow:hidden; }
+  .pagina { background:var(--papel); border-radius:2px; box-shadow:0 1px 4px rgba(0,0,0,.25); padding:28px 26px; color:#2A2E3A; font-family: "Liberation Serif", Georgia, serif; font-size:9.5px; line-height:1.55; position:relative; }
+  .pagina h4 { font-family: "Liberation Sans", Arial, sans-serif; font-size:13px; margin:0 0 10px; text-align:center; letter-spacing:.2px; }
+  .pagina p { margin:0 0 8px; text-align:justify; }
+  .pagina .sel { background:rgba(47,111,235,.28); }
+  .pagina .realce { background:var(--m-amarelo); mix-blend-mode:multiply; }
+  .pagina .realce-v { background:var(--m-verde); mix-blend-mode:multiply; }
+  .pag-pilula { position:absolute; right:16px; bottom:16px; height:36px; padding:0 14px; border-radius:18px; background:rgba(26,29,41,.82); color:#fff; display:flex; align-items:center; font-size:14px; font-weight:500; }
+  .bandeja { height:64px; flex:none; display:flex; align-items:center; gap:4px; padding:0 8px; background:var(--superficie); border-top:1px solid var(--borda); }
+  .bandeja .sep { width:1px; height:32px; background:var(--borda); margin:0 4px; flex:none; }
+  .bandeja .ferramentas { display:flex; gap:4px; overflow:hidden; flex:1; }
+  .fer { min-width:56px; height:56px; border-radius:12px; border:0; background:transparent; color:var(--texto); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:500 11px Roboto, system-ui, sans-serif; padding:0 4px; cursor:pointer; flex:none; }
+  .fer.ativa { background:var(--acao-suave); color:var(--acao); }
+  .fer .ponto { width:10px; height:10px; border-radius:50%; border:1px solid rgba(0,0,0,.2); position:absolute; }
+  .modos { height:72px; flex:none; display:flex; background:var(--superficie); border-top:1px solid var(--borda); }
+  .modo { flex:1; border:0; background:transparent; color:var(--suave); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:500 12px Roboto, system-ui, sans-serif; cursor:pointer; }
+  .modo .pilula { width:52px; height:32px; border-radius:16px; display:grid; place-items:center; }
+  .modo.ativo { color:var(--texto); }
+  .modo.ativo .pilula { background:var(--acao); color:var(--sobre-acao); }
+
+  /* menu de seleção (Comentar) */
+  .menu-sel { position:absolute; display:flex; background:var(--texto); color:var(--fundo); border-radius:12px; padding:4px; gap:2px; box-shadow:0 6px 18px rgba(0,0,0,.3); }
+  .menu-sel button { height:44px; min-width:48px; padding:0 10px; border:0; background:transparent; color:inherit; border-radius:8px; font:500 13px Roboto, system-ui, sans-serif; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .alca { position:absolute; width:14px; height:14px; background:var(--acao); border-radius:50% 50% 50% 0; }
+
+  /* folha inferior */
+  .veu { position:absolute; inset:0; background:rgba(10,12,20,.38); }
+  .folha { position:absolute; left:0; right:0; bottom:0; background:var(--superficie); border-radius:16px 16px 0 0; padding:8px 16px 16px; box-shadow:0 -6px 20px rgba(0,0,0,.2); }
+  .folha .puxador { width:36px; height:4px; border-radius:2px; background:var(--borda); margin:4px auto 12px; }
+  .folha h3 { font-size:16px; font-weight:600; margin:0 0 4px; }
+  .cores { display:flex; gap:8px; margin:12px 0 16px; }
+  .cor { width:48px; height:48px; border-radius:24px; border:2px solid transparent; display:grid; place-items:center; cursor:pointer; padding:0; }
+  .cor i { width:32px; height:32px; border-radius:16px; display:block; border:1px solid rgba(0,0,0,.12); }
+  .cor.ativa { border-color:var(--acao); }
+  .linha-acao { display:flex; align-items:center; gap:16px; min-height:56px; width:100%; border:0; background:transparent; color:var(--texto); font:400 16px Roboto, system-ui, sans-serif; text-align:left; padding:0 4px; border-radius:8px; cursor:pointer; }
+  .linha-acao.perigo { color:var(--perigo); }
+  .linha-acao .txt { flex:1; }
+  .linha-acao .leg { display:block; }
+
+  /* Editar */
+  .bloco-ed { position:absolute; border:2px solid var(--acao); border-radius:4px; background:rgba(47,111,235,.06); }
+  .bloco-ed .alca-q { position:absolute; width:12px; height:12px; background:var(--superficie); border:2px solid var(--acao); border-radius:3px; }
+  .barra-texto { position:absolute; left:12px; right:12px; display:flex; gap:4px; background:var(--superficie); border:1px solid var(--borda); border-radius:12px; padding:4px; box-shadow:0 4px 14px rgba(0,0,0,.18); align-items:center; }
+  .campo-fonte { height:44px; flex:1; border-radius:8px; background:var(--elevada); display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:14px; }
+
+  /* aviso */
+  .aviso { margin:12px 16px 0; padding:12px 14px; border-radius:12px; background:var(--acao-suave); display:flex; gap:12px; font-size:14px; line-height:1.45; }
+  .aviso.alerta { background:color-mix(in srgb, var(--alerta) 16%, var(--superficie)); }
+  .aviso.alerta svg { color:var(--alerta); }
+  .selo { font-size:12px; font-weight:600; padding:4px 10px; border-radius:12px; white-space:nowrap; }
+  .selo.ok { color:var(--sucesso); background:color-mix(in srgb, var(--sucesso) 14%, transparent); }
+  .selo.alerta { color:var(--alerta); background:color-mix(in srgb, var(--alerta) 16%, transparent); }
+  .grupo { background:var(--superficie); margin:12px 16px 0; border-radius:12px; border:1px solid var(--borda); padding:4px 12px; }
+  .grupo .linha-acao + .linha-acao { border-top:1px solid var(--borda); border-radius:0; }
+  .rot-grupo { font-size:13px; font-weight:500; color:var(--suave); margin:20px 20px 0; }
+
+  /* Organizar */
+  .grade { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px 12px; padding:16px; }
+  .cel { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13px; color:var(--suave); position:relative; }
+  .cel .mini { width:100%; aspect-ratio: 0.72; }
+  .cel.sel .mini { outline:3px solid var(--acao); outline-offset:2px; }
+  .cel .marca { position:absolute; top:6px; right:6px; width:24px; height:24px; border-radius:12px; background:var(--acao); color:var(--sobre-acao); display:grid; place-items:center; }
+  .cel .marca svg { width:16px; height:16px; stroke-width:3; }
+  .cel.arrastando { transform:rotate(-4deg) scale(1.06); z-index:2; }
+  .cel.arrastando .mini { box-shadow:0 10px 24px rgba(0,0,0,.3); }
+  .cel.vaga .mini { background:transparent; border:2px dashed var(--acao); }
+  .cel.vaga .mini::before, .cel.vaga .mini::after { display:none; }
+  .acoes-sel { height:72px; flex:none; display:flex; background:var(--superficie); border-top:1px solid var(--borda); }
+
+  /* Configurações */
+  .seg { display:flex; background:var(--elevada); border-radius:24px; padding:4px; gap:4px; margin:8px 0 12px; }
+  .seg button { flex:1; height:40px; border:0; border-radius:20px; background:transparent; color:var(--texto); font:500 14px Roboto, system-ui, sans-serif; cursor:pointer; }
+  .seg button.ativo { background:var(--superficie); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .chave { width:52px; height:32px; border-radius:16px; background:var(--acao); position:relative; flex:none; }
+  .chave::after { content:""; position:absolute; right:4px; top:4px; width:24px; height:24px; border-radius:12px; background:var(--sobre-acao); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .alternar { transition: background-color .15s ease; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-config" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-ferramentas" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></symbol>
+    <symbol id="i-abrir" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9 14l3-3 3 3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-novo" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></symbol>
+    <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-refazer" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+    <symbol id="i-ler" viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-comentar" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-assinar" viewBox="0 0 24 24"><path d="M3 17c3-1 4-8 6-8s0 7 2 7 2.5-3 4-3 1 2 2.5 2"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-organizar" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-realce" viewBox="0 0 24 24"><path d="M9 11l-5 5v4h4l5-5"/><path d="M14 4l6 6-7 7-6-6z"/></symbol>
+    <symbol id="i-sublinhar" viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-riscar" viewBox="0 0 24 24"><path d="M16 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H7"/><path d="M4 12h16"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-caneta" viewBox="0 0 24 24"><path d="M3 21c4-1 6-3 9-7l5-8a2 2 0 0 0-3.4-2l-5 8C6 15.6 4 17.5 3 21z"/></symbol>
+    <symbol id="i-formas" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="10" rx="1"/><circle cx="16" cy="16" r="5"/></symbol>
+    <symbol id="i-texto" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></symbol>
+    <symbol id="i-carimbo" viewBox="0 0 24 24"><path d="M9 3h6v4a3 3 0 0 1-1 2.2L13 10v3h6a1 1 0 0 1 1 1v3H4v-3a1 1 0 0 1 1-1h6v-3l-1-.8A3 3 0 0 1 9 7z"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-imagem" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+    <symbol id="i-anexo" viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+    <symbol id="i-cabecalho" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 17h4"/></symbol>
+    <symbol id="i-editar-texto" viewBox="0 0 24 24"><path d="M4 7V5h10v2M9 5v14M7 19h4"/><path d="M15 19l5-5-2-2-5 5v2z"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-tarja" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="4" rx="1"/><path d="M3 15h8M3 19h12"/></symbol>
+    <symbol id="i-camadas" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-campo" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 13c1-1 2-3 3-3s0 3 1 3 1.5-1.5 2.5-1.5"/></symbol>
+    <symbol id="i-certificado" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><circle cx="12" cy="17" r="3"/><path d="M10.5 19.5L10 22l2-1 2 1-.5-2.5M7 8h10M7 11h5"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-girar" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-extrair" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-arq-imagem" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="10" cy="12" r="1.5"/><path d="M19 17l-4-4-6 6"/></symbol>
+    <symbol id="i-arq-word" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 12l1.5 5 2.5-4 2.5 4L16 12"/></symbol>
+    <symbol id="i-comprimir" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></symbol>
+    <symbol id="i-ocr" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h10M7 12h10M7 16h6"/></symbol>
+    <symbol id="i-som" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+    <symbol id="i-compartilhar" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+    <symbol id="i-juntar" viewBox="0 0 24 24"><path d="M8 3v4a4 4 0 0 0 4 4 4 4 0 0 1 4 4v6M16 3v4a4 4 0 0 1-4 4"/></symbol>
+    <symbol id="i-dividir" viewBox="0 0 24 24"><path d="M12 3v6a4 4 0 0 1-4 4 4 4 0 0 0-4 4v4M12 9a4 4 0 0 0 4 4 4 4 0 0 1 4 4v4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+    <symbol id="i-lote" viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></symbol>
+    <symbol id="i-marcador" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+    <symbol id="i-fonte" viewBox="0 0 24 24"><path d="M4 20l6-16h2l6 16M7 14h8"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="galeria">
+  <h1>PDF Studio Mobile — telas de referência</h1>
+  <button class="alternar" id="tema" aria-pressed="false">Tema escuro</button>
+  <p>Aparelho de 390 × 844 dp (Android). Cores, medidas e regras em <code>SISTEMA.md</code>. Os textos e documentos são de exemplo.</p>
+</header>
+
+<main>
+
+<!-- 1. INÍCIO -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <h2>PDF Studio</h2>
+      <button class="ib" aria-label="Pesquisar documentos"><svg class="ic"><use href="#i-busca"/></svg></button>
+      <button class="ib" aria-label="Configurações"><svg class="ic"><use href="#i-config"/></svg></button>
+    </div>
+    <div class="conteudo">
+      <div class="sec">
+        <h3>Continuar lendo</h3>
+        <div class="continuar">
+          <div class="mini"></div>
+          <div class="info">
+            <div class="nome">Contrato de locação 2026.pdf</div>
+            <div class="leg">Página 3 de 5 · ontem</div>
+            <div class="progresso"><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="atalhos">
+        <button class="chip"><svg class="ic"><use href="#i-camera"/></svg>Escanear</button>
+        <button class="chip"><svg class="ic"><use href="#i-novo"/></svg>PDF em branco</button>
+      </div>
+      <div class="sec">
+        <h3>Recentes</h3>
+        <ul class="lista">
+          <li><div class="mini"></div><div class="info"><div class="nome">CTPS digital.pdf</div><div class="leg">Downloads · hoje, 9:12</div></div><button class="ib estrela" aria-label="Tirar estrela"><svg class="ic"><use href="#i-estrela"/></svg></button></li>
+          <li><div class="mini"></div><div class="info"><div class="nome">Relatório trimestral.pdf</div><div class="leg">Documentos · ontem</div></div><button class="ib" aria-label="Marcar com estrela"><svg class="ic"><use href="#i-estrela"/></svg></button></li>
+          <li><div class="mini"></div><div class="info"><div class="nome">Apostila de química.pdf</div><div class="leg">WhatsApp · 12 de dez.</div></div><button class="ib" aria-label="Marcar com estrela"><svg class="ic"><use href="#i-estrela"/></svg></button></li>
+          <li><div class="mini"></div><div class="info"><div class="nome">Nota fiscal 0457.pdf</div><div class="leg">Downloads · 10 de dez.</div></div><button class="ib" aria-label="Marcar com estrela"><svg class="ic"><use href="#i-estrela"/></svg></button></li>
+        </ul>
+      </div>
+      <button class="fab"><svg class="ic"><use href="#i-abrir"/></svg>Abrir PDF</button>
+    </div>
+    <nav class="abas" aria-label="Seções">
+      <button class="aba ativa" aria-current="page"><span class="pilula"><svg class="ic"><use href="#i-casa"/></svg></span>Início</button>
+      <button class="aba"><span class="pilula"><svg class="ic"><use href="#i-pasta"/></svg></span>Arquivos</button>
+      <button class="aba"><span class="pilula"><svg class="ic"><use href="#i-ferramentas"/></svg></span>Ferramentas</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>1 · Início</b>O documento interrompido vem primeiro. "Abrir PDF" fica ao alcance do polegar; recentes com estrela, como no PC.</figcaption>
+</figure>
+
+<!-- 2. VISUALIZADOR — LER -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Voltar"><svg class="ic"><use href="#i-voltar"/></svg></button>
+      <h2 class="doc">Contrato de locação 2026.pdf</h2>
+      <button class="ib" aria-label="Pesquisar no documento"><svg class="ic"><use href="#i-busca"/></svg></button>
+      <button class="ib" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="conteudo">
+      <div class="doc-area">
+        <div class="pagina">
+          <h4>CONTRATO DE LOCAÇÃO RESIDENCIAL</h4>
+          <p>Pelo presente instrumento particular, de um lado o LOCADOR, e de outro o LOCATÁRIO, ambos qualificados no quadro-resumo, têm entre si justo e contratado o que segue, que mutuamente aceitam e outorgam.</p>
+          <p><b>Cláusula 1ª — Do objeto.</b> O LOCADOR dá em locação ao LOCATÁRIO o imóvel descrito no quadro-resumo, destinado exclusivamente a fins residenciais, sendo vedada qualquer alteração de destinação sem autorização expressa e por escrito.</p>
+          <p><b>Cláusula 2ª — Do prazo.</b> A locação vigorará pelo prazo de 30 (trinta) meses, iniciando-se na data da entrega das chaves, findo o qual o LOCATÁRIO restituirá o imóvel nas mesmas condições em que o recebeu.</p>
+          <p><b>Cláusula 3ª — Do aluguel.</b> O aluguel mensal será pago até o dia 5 (cinco) de cada mês, reajustado anualmente pelo índice indicado no quadro-resumo, ou outro que legalmente o substitua.</p>
+          <p><b>Cláusula 4ª — Das benfeitorias.</b> Nenhuma benfeitoria poderá ser feita no imóvel sem o consentimento prévio e por escrito do LOCADOR, e as que forem feitas incorporam-se ao imóvel.</p>
+          <p><b>Cláusula 5ª — Da vistoria.</b> O LOCATÁRIO declara ter vistoriado o imóvel, recebendo-o em perfeito estado de conservação, conforme laudo anexo que passa a fazer parte deste contrato.</p>
+        </div>
+        <div class="pag-pilula">3 / 5</div>
+      </div>
+    </div>
+    <div class="bandeja">
+      <button class="ib" aria-label="Desfazer"><svg class="ic"><use href="#i-desfazer"/></svg></button>
+      <button class="ib" aria-label="Refazer"><svg class="ic"><use href="#i-refazer"/></svg></button>
+      <span class="sep"></span>
+      <div class="ferramentas">
+        <button class="fer"><svg class="ic"><use href="#i-organizar"/></svg>Páginas</button>
+        <button class="fer"><svg class="ic"><use href="#i-marcador"/></svg>Marcadores</button>
+        <button class="fer"><svg class="ic"><use href="#i-som"/></svg>Ouvir</button>
+        <button class="fer"><svg class="ic"><use href="#i-compartilhar"/></svg>Enviar</button>
+      </div>
+    </div>
+    <nav class="modos" aria-label="Modos">
+      <button class="modo ativo" aria-current="true"><span class="pilula"><svg class="ic"><use href="#i-ler"/></svg></span>Ler</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-comentar"/></svg></span>Comentar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-editar"/></svg></span>Editar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-assinar"/></svg></span>Assinar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-organizar"/></svg></span>Organizar</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>2 · Visualizador, modo Ler</b>A página ocupa a tela. Embaixo: desfazer/refazer, a bandeja do modo e a barra de modos. A pílula "3 / 5" abre "ir para página".</figcaption>
+</figure>
+
+<!-- 3. COMENTAR: seleção de texto -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Voltar"><svg class="ic"><use href="#i-voltar"/></svg></button>
+      <h2 class="doc">Contrato de locação 2026.pdf</h2>
+      <button class="ib" aria-label="Lista de comentários"><svg class="ic"><use href="#i-comentar"/></svg></button>
+      <button class="ib" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="conteudo">
+      <div class="doc-area">
+        <div class="pagina">
+          <h4>CONTRATO DE LOCAÇÃO RESIDENCIAL</h4>
+          <p>Pelo presente instrumento particular, de um lado o LOCADOR, e de outro o LOCATÁRIO, ambos qualificados no quadro-resumo, têm entre si justo e contratado o que segue, que mutuamente aceitam e outorgam.</p>
+          <p><b>Cláusula 1ª — Do objeto.</b> O LOCADOR dá em locação ao LOCATÁRIO o imóvel descrito no quadro-resumo, <span class="realce">destinado exclusivamente a fins residenciais</span>, sendo vedada qualquer alteração de destinação sem autorização expressa e por escrito.</p>
+          <p><b>Cláusula 2ª — Do prazo.</b> A locação vigorará pelo prazo de <span class="sel">30 (trinta) meses, iniciando-se na data da entrega das chaves</span>, findo o qual o LOCATÁRIO restituirá o imóvel nas mesmas condições em que o recebeu.</p>
+          <p><b>Cláusula 3ª — Do aluguel.</b> O aluguel mensal será pago até o dia 5 (cinco) de cada mês, reajustado anualmente pelo índice indicado no quadro-resumo, ou outro que legalmente o substitua.</p>
+          <p><b>Cláusula 4ª — Das benfeitorias.</b> Nenhuma benfeitoria poderá ser feita no imóvel sem o consentimento prévio e por escrito do LOCADOR.</p>
+        </div>
+        <span class="alca" data-ponta="inicio"></span>
+        <span class="alca" data-ponta="fim"></span>
+        <div class="menu-sel" role="menu" aria-label="Ações da seleção">
+          <button role="menuitem"><svg class="ic"><use href="#i-realce"/></svg>Realçar</button>
+          <button role="menuitem" aria-label="Sublinhar"><svg class="ic"><use href="#i-sublinhar"/></svg></button>
+          <button role="menuitem" aria-label="Riscar"><svg class="ic"><use href="#i-riscar"/></svg></button>
+          <button role="menuitem"><svg class="ic"><use href="#i-copiar"/></svg>Copiar</button>
+        </div>
+      </div>
+    </div>
+    <div class="bandeja">
+      <button class="ib" aria-label="Desfazer"><svg class="ic"><use href="#i-desfazer"/></svg></button>
+      <button class="ib" aria-label="Refazer"><svg class="ic"><use href="#i-refazer"/></svg></button>
+      <span class="sep"></span>
+      <div class="ferramentas">
+        <button class="fer ativa"><svg class="ic"><use href="#i-realce"/></svg>Realce</button>
+        <button class="fer"><svg class="ic"><use href="#i-caneta"/></svg>Caneta</button>
+        <button class="fer"><svg class="ic"><use href="#i-formas"/></svg>Formas</button>
+        <button class="fer"><svg class="ic"><use href="#i-texto"/></svg>Texto</button>
+        <button class="fer"><svg class="ic"><use href="#i-nota"/></svg>Nota</button>
+      </div>
+    </div>
+    <nav class="modos" aria-label="Modos">
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-ler"/></svg></span>Ler</button>
+      <button class="modo ativo" aria-current="true"><span class="pilula"><svg class="ic"><use href="#i-comentar"/></svg></span>Comentar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-editar"/></svg></span>Editar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-assinar"/></svg></span>Assinar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-organizar"/></svg></span>Organizar</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>3 · Comentar: selecionar texto</b>Arrastar o dedo seleciona, com alças nas pontas. O menu aparece colado à seleção: realçar, sublinhar, riscar, copiar.</figcaption>
+</figure>
+
+<!-- 4. COMENTAR: realce tocado -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Voltar"><svg class="ic"><use href="#i-voltar"/></svg></button>
+      <h2 class="doc">Contrato de locação 2026.pdf</h2>
+      <button class="ib" aria-label="Lista de comentários"><svg class="ic"><use href="#i-comentar"/></svg></button>
+      <button class="ib" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="conteudo">
+      <div class="doc-area">
+        <div class="pagina">
+          <h4>CONTRATO DE LOCAÇÃO RESIDENCIAL</h4>
+          <p>Pelo presente instrumento particular, de um lado o LOCADOR, e de outro o LOCATÁRIO, ambos qualificados no quadro-resumo, têm entre si justo e contratado o que segue.</p>
+          <p><b>Cláusula 1ª — Do objeto.</b> O LOCADOR dá em locação ao LOCATÁRIO o imóvel descrito no quadro-resumo, <span class="realce" style="outline:2px solid var(--acao); outline-offset:1px">destinado exclusivamente a fins residenciais</span>, sendo vedada qualquer alteração de destinação.</p>
+          <p><b>Cláusula 2ª — Do prazo.</b> A locação vigorará pelo prazo de <span class="realce-v">30 (trinta) meses</span>, iniciando-se na data da entrega das chaves.</p>
+        </div>
+      </div>
+      <div class="veu"></div>
+      <div class="folha" role="dialog" aria-label="Realce selecionado">
+        <div class="puxador"></div>
+        <h3>Realce</h3>
+        <div class="leg">Toque numa cor para trocar</div>
+        <div class="cores" role="radiogroup" aria-label="Cor do realce">
+          <button class="cor ativa" role="radio" aria-checked="true" aria-label="Amarelo"><i style="background:var(--m-amarelo)"></i></button>
+          <button class="cor" role="radio" aria-checked="false" aria-label="Verde"><i style="background:var(--m-verde)"></i></button>
+          <button class="cor" role="radio" aria-checked="false" aria-label="Azul"><i style="background:var(--m-azul)"></i></button>
+          <button class="cor" role="radio" aria-checked="false" aria-label="Rosa"><i style="background:var(--m-rosa)"></i></button>
+          <button class="cor" role="radio" aria-checked="false" aria-label="Laranja"><i style="background:var(--m-laranja)"></i></button>
+          <button class="cor" role="radio" aria-checked="false" aria-label="Vermelho"><i style="background:var(--m-vermelho)"></i></button>
+        </div>
+        <button class="linha-acao"><svg class="ic"><use href="#i-comentar"/></svg><span class="txt">Escrever um comentário</span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-copiar"/></svg><span class="txt">Copiar texto realçado</span></button>
+        <button class="linha-acao perigo"><svg class="ic"><use href="#i-lixo"/></svg><span class="txt">Remover realce</span></button>
+      </div>
+    </div>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>4 · Comentar: realce tocado</b>Tocar num realce abre a folha: trocar cor e remover, as duas funções que você pediu no PC, aqui com o dedo. O mesmo vale para sublinhado e riscado.</figcaption>
+</figure>
+
+<!-- 5. EDITAR -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Voltar"><svg class="ic"><use href="#i-voltar"/></svg></button>
+      <h2 class="doc">Contrato de locação 2026.pdf</h2>
+      <button class="ib" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="conteudo">
+      <div class="doc-area">
+        <div class="pagina">
+          <h4>CONTRATO DE LOCAÇÃO RESIDENCIAL</h4>
+          <p>Pelo presente instrumento particular, de um lado o LOCADOR, e de outro o LOCATÁRIO, ambos qualificados no quadro-resumo, têm entre si justo e contratado o que segue.</p>
+          <p><b>Cláusula 1ª — Do objeto.</b> O LOCADOR dá em locação ao LOCATÁRIO o imóvel descrito no quadro-resumo, destinado exclusivamente a fins residenciais.</p>
+          <p class="editando"><b>Cláusula 2ª — Do prazo.</b> A locação vigorará pelo prazo de 30 (trinta) meses, iniciando-se na data da entrega das chaves, findo o qual o LOCATÁRIO restituirá o imóvel.</p>
+          <p><b>Cláusula 3ª — Do aluguel.</b> O aluguel mensal será pago até o dia 5 (cinco) de cada mês, reajustado anualmente pelo índice indicado no quadro-resumo.</p>
+        </div>
+        <div class="bloco-ed">
+          <span class="alca-q" style="left:-7px; top:-7px"></span><span class="alca-q" style="right:-7px; top:-7px"></span>
+          <span class="alca-q" style="left:-7px; bottom:-7px"></span><span class="alca-q" style="right:-7px; bottom:-7px"></span>
+        </div>
+        <div class="barra-texto">
+          <div class="campo-fonte"><span>Liberation Serif · 9,5</span><svg class="ic" style="width:18px;height:18px"><use href="#i-seta-dir"/></svg></div>
+          <button class="ib" aria-label="Negrito" style="font-weight:700; font-size:18px">N</button>
+          <button class="ib" aria-label="Cor do texto"><span style="width:22px;height:22px;border-radius:11px;background:#2A2E3A;display:block"></span></button>
+          <button class="ib" aria-label="Excluir bloco" style="color:var(--perigo)"><svg class="ic"><use href="#i-lixo"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="bandeja">
+      <button class="ib" aria-label="Desfazer"><svg class="ic"><use href="#i-desfazer"/></svg></button>
+      <button class="ib" aria-label="Refazer"><svg class="ic"><use href="#i-refazer"/></svg></button>
+      <span class="sep"></span>
+      <div class="ferramentas">
+        <button class="fer ativa"><svg class="ic"><use href="#i-editar-texto"/></svg>Editar texto</button>
+        <button class="fer"><svg class="ic"><use href="#i-texto"/></svg>Novo texto</button>
+        <button class="fer"><svg class="ic"><use href="#i-imagem"/></svg>Imagem</button>
+        <button class="fer"><svg class="ic"><use href="#i-link"/></svg>Link</button>
+        <button class="fer"><svg class="ic"><use href="#i-mais"/></svg>Mais</button>
+      </div>
+    </div>
+    <nav class="modos" aria-label="Modos">
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-ler"/></svg></span>Ler</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-comentar"/></svg></span>Comentar</button>
+      <button class="modo ativo" aria-current="true"><span class="pilula"><svg class="ic"><use href="#i-editar"/></svg></span>Editar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-assinar"/></svg></span>Assinar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-organizar"/></svg></span>Organizar</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>5 · Editar</b>Tocar num bloco de texto já escrito seleciona; tocar de novo abre o teclado. "Mais" traz anexo, marca d'água, cabeçalho/rodapé e fundo.</figcaption>
+</figure>
+
+<!-- 6. ASSINAR / PROTEGER -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Voltar"><svg class="ic"><use href="#i-voltar"/></svg></button>
+      <h2 class="doc">CTPS digital.pdf</h2>
+      <button class="ib" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="conteudo" style="background:var(--fundo); overflow:auto">
+      <div class="aviso alerta" role="note">
+        <svg class="ic"><use href="#i-alerta"/></svg>
+        <div>Este PDF está assinado e protegido. Ao editar, a assinatura atual sai. Depois você pode assinar de novo.</div>
+      </div>
+      <div class="rot-grupo">Assinaturas</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-escudo"/></svg><span class="txt">Ministério do Trabalho<span class="leg">Assinado em 02/12/2026</span></span><span class="selo alerta">Desconhecida</span></button>
+      </div>
+      <div class="rot-grupo">Assinar</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-assinar"/></svg><span class="txt">Assinar com certificado<span class="leg">Arquivo .pfx ou .p12</span></span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-certificado"/></svg><span class="txt">Criar meu certificado</span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-campo"/></svg><span class="txt">Campo de assinatura</span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+      </div>
+      <div class="rot-grupo">Proteger</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-cadeado"/></svg><span class="txt">Senha<span class="leg">Pôr ou tirar senha de abertura</span></span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-tarja"/></svg><span class="txt">Tarja<span class="leg">Apagar de vez trechos sigilosos</span></span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-camadas"/></svg><span class="txt">Achatar<span class="leg">Comentários e campos viram parte da página</span></span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+      </div>
+    </div>
+    <nav class="modos" aria-label="Modos">
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-ler"/></svg></span>Ler</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-comentar"/></svg></span>Comentar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-editar"/></svg></span>Editar</button>
+      <button class="modo ativo" aria-current="true"><span class="pilula"><svg class="ic"><use href="#i-assinar"/></svg></span>Assinar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-organizar"/></svg></span>Organizar</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>6 · Assinar e proteger</b>Mostra quem assinou e o estado da assinatura. O aviso explica a regra que fizemos no PC: editar um PDF assinado tira a assinatura, e dá para assinar de novo.</figcaption>
+</figure>
+
+<!-- 7. ORGANIZAR -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Cancelar seleção"><svg class="ic"><use href="#i-fechar"/></svg></button>
+      <h2 class="doc">2 páginas selecionadas</h2>
+      <button class="ib" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="conteudo">
+      <div class="grade">
+        <div class="cel"><div class="mini"></div>1</div>
+        <div class="cel sel"><div class="mini"></div><span class="marca"><svg class="ic"><use href="#i-check"/></svg></span>2</div>
+        <div class="cel vaga"><div class="mini"></div>3</div>
+        <div class="cel"><div class="mini"></div>4</div>
+        <div class="cel arrastando"><div class="mini"></div><span class="marca"><svg class="ic"><use href="#i-check"/></svg></span>5</div>
+        <div class="cel"><div class="mini"></div>6</div>
+        <div class="cel"><div class="mini"></div>7</div>
+        <div class="cel"><div class="mini"></div>8</div>
+        <div class="cel"><div class="mini"></div>9</div>
+      </div>
+    </div>
+    <nav class="acoes-sel" aria-label="Ações das páginas selecionadas">
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-girar"/></svg></span>Girar</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-extrair"/></svg></span>Extrair</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-copiar"/></svg></span>Duplicar</button>
+      <button class="modo" style="color:var(--perigo)"><span class="pilula"><svg class="ic"><use href="#i-lixo"/></svg></span>Excluir</button>
+      <button class="modo"><span class="pilula"><svg class="ic"><use href="#i-mais"/></svg></span>Mais</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>7 · Organizar</b>Segurar e arrastar reordena (a vaga tracejada mostra onde a página cai). Tocar seleciona. "Mais": inserir, recortar, redimensionar, dividir.</figcaption>
+</figure>
+
+<!-- 8. FERRAMENTAS -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra"><h2>Ferramentas</h2></div>
+    <div class="conteudo" style="overflow:auto">
+      <div class="rot-grupo" style="margin-top:12px">Converter</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-arq-imagem"/></svg><span class="txt">PDF em imagens</span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-camera"/></svg><span class="txt">Fotos em PDF<span class="leg">Da galeria ou da câmera</span></span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-arq-word"/></svg><span class="txt">PDF em Word</span></button>
+      </div>
+      <div class="rot-grupo">Arquivo</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-juntar"/></svg><span class="txt">Juntar PDFs</span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-dividir"/></svg><span class="txt">Dividir PDF</span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-comprimir"/></svg><span class="txt">Comprimir</span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-ocr"/></svg><span class="txt">Reconhecer texto (OCR)</span></button>
+      </div>
+      <div class="rot-grupo">Vários arquivos de uma vez</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-lote"/></svg><span class="txt">Lote<span class="leg">Comprimir, assinar, numerar, marca d'água…</span></span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+      </div>
+    </div>
+    <nav class="abas" aria-label="Seções">
+      <button class="aba"><span class="pilula"><svg class="ic"><use href="#i-casa"/></svg></span>Início</button>
+      <button class="aba"><span class="pilula"><svg class="ic"><use href="#i-pasta"/></svg></span>Arquivos</button>
+      <button class="aba ativa" aria-current="page"><span class="pilula"><svg class="ic"><use href="#i-ferramentas"/></svg></span>Ferramentas</button>
+    </nav>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>8 · Ferramentas</b>Lista agrupada por verbo, não grade de cartões. Ferramentas que pedem arquivo abrem o seletor do Android primeiro.</figcaption>
+</figure>
+
+<!-- 9. CONFIGURAÇÕES -->
+<figure>
+  <div class="tel">
+    <div class="status"><span>9:41</span><span>100%</span></div>
+    <div class="barra">
+      <button class="ib" aria-label="Voltar"><svg class="ic"><use href="#i-voltar"/></svg></button>
+      <h2>Configurações</h2>
+    </div>
+    <div class="conteudo" style="overflow:auto">
+      <div class="rot-grupo" style="margin-top:12px">Aparência</div>
+      <div class="grupo" style="padding:12px">
+        <div style="font-size:16px">Tema</div>
+        <div class="seg" role="radiogroup" aria-label="Tema">
+          <button class="ativo" role="radio" aria-checked="true">Sistema</button>
+          <button role="radio" aria-checked="false">Claro</button>
+          <button role="radio" aria-checked="false">Escuro</button>
+        </div>
+      </div>
+      <div class="rot-grupo">Leitura</div>
+      <div class="grupo">
+        <div class="linha-acao"><span class="txt">Abrir na última página vista</span><span class="chave" role="switch" aria-checked="true" aria-label="Abrir na última página vista"></span></div>
+      </div>
+      <div class="rot-grupo">Fontes</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-fonte"/></svg><span class="txt">Fontes do app<span class="leg">5 famílias · Google Fonts e adicionadas</span></span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+      </div>
+      <div class="rot-grupo">Sobre</div>
+      <div class="grupo">
+        <button class="linha-acao"><svg class="ic"><use href="#i-info"/></svg><span class="txt">PDF Studio para Android<span class="leg">Versão 0.1</span></span></button>
+        <button class="linha-acao"><svg class="ic"><use href="#i-escudo"/></svg><span class="txt">Licenças de código aberto</span><svg class="ic"><use href="#i-seta-dir"/></svg></button>
+      </div>
+    </div>
+    <div class="gesto"><i></i></div>
+  </div>
+  <figcaption><b>9 · Configurações</b>O tema segue o do celular por padrão. O resto é o que o app do PC já guarda.</figcaption>
+</figure>
+
+</main>
+<script>
+  // Alças e menu da seleção (tela 3) presos ao trecho selecionado: menu logo acima, alças nas pontas.
+  function posicionarSelecao() {
+    document.querySelectorAll('.pagina .sel').forEach(sel => {
+      const area = sel.closest('.doc-area');
+      if (!area) return;
+      const base = area.getBoundingClientRect();
+      const linhas = sel.getClientRects();
+      if (!linhas.length) return;
+      const primeira = linhas[0], ultima = linhas[linhas.length - 1];
+      const ini = area.querySelector('.alca[data-ponta="inicio"]');
+      const fim = area.querySelector('.alca[data-ponta="fim"]');
+      const menu = area.querySelector('.menu-sel');
+      if (ini) { ini.style.left = (primeira.left - base.left - 14) + 'px'; ini.style.top = (primeira.bottom - base.top) + 'px'; ini.style.borderRadius = '50% 0 50% 50%'; }
+      if (fim) { fim.style.left = (ultima.right - base.left) + 'px'; fim.style.top = (ultima.bottom - base.top) + 'px'; fim.style.borderRadius = '0 50% 50% 50%'; }
+      if (menu) {
+        const largura = menu.offsetWidth, altura = menu.offsetHeight;
+        const centro = (primeira.left + ultima.right) / 2 - base.left;
+        menu.style.left = Math.max(8, Math.min(base.width - largura - 8, centro - largura / 2)) + 'px';
+        menu.style.top = (primeira.top - base.top - altura - 10) + 'px';
+      }
+    });
+  }
+  // Moldura do bloco em edição (tela 5): abraça o parágrafo; a barra de formatação fica logo abaixo.
+  function posicionarBloco() {
+    document.querySelectorAll('.pagina .editando').forEach(p => {
+      const area = p.closest('.doc-area');
+      if (!area) return;
+      const base = area.getBoundingClientRect(), r = p.getBoundingClientRect();
+      const bloco = area.querySelector('.bloco-ed'), barra = area.querySelector('.barra-texto');
+      if (bloco) Object.assign(bloco.style, { left: (r.left - base.left - 6) + 'px', top: (r.top - base.top - 4) + 'px', width: (r.width + 12) + 'px', height: (r.height + 6) + 'px' });
+      if (barra) barra.style.top = (r.bottom - base.top + 14) + 'px';
+    });
+  }
+  posicionarSelecao();
+  posicionarBloco();
+  const b = document.getElementById('tema');
+  b.addEventListener('click', () => {
+    const escuro = document.body.classList.toggle('escuro');
+    b.setAttribute('aria-pressed', String(escuro));
+    b.textContent = escuro ? 'Tema claro' : 'Tema escuro';
+  });
+</script>
+</body>
+</html>

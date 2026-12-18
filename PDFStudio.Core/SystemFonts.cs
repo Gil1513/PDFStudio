@@ -12,7 +12,11 @@ public static class SystemFonts
     public static List<string> Installed()
     {
         var names = new SortedSet<string>(StringComparer.CurrentCultureIgnoreCase);
-        if (!OperatingSystem.IsWindows()) return [.. names];
+        if (!OperatingSystem.IsWindows())
+        {
+            PdfFonts.Ensure();
+            return [.. PdfFonts.FileResolver?.Families ?? []];
+        }
         FontLibrary.EnsureRegistered(); // as gêmeas e as baixadas entram na lista
         IntPtr dc = GetDC(IntPtr.Zero);
         try

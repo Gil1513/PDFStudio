@@ -98,6 +98,49 @@ public static class FontFiles
         }
     }
 
+    /// <summary>
+    /// Igual a <see cref="Inspect"/>, mas lê só o cabeçalho, o diretório de tabelas e a tabela "name" do arquivo
+    /// (varrer centenas de fontes grandes sem lê-las inteiras). Nunca lança: arquivo estranho = Invalid.
+    /// </summary>
+    public static FontFileInfo InspectFile(string path)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var head = new byte[12];
+            if (stream.ReadAtLeast(head, 12, throwOnEndOfStream: false) < 12) return new(FontFileKind.Invalid, "", "");
+            var kind = Inspect(head); // só o tipo: sem a tabela "name" volta Invalid, mas PostScript/coleção já saem certos
+            uint version = BinaryPrimitives.ReadUInt32BigEndian(head);
+            if (version is not (0x00010000 or 0x74727565)) return kind;
+
+            int tables = BinaryPrimitives.ReadUInt16BigEndian(head.AsSpan(4));
+            var directory = new byte[tables * 16];
+            if (tables == 0 || stream.ReadAtLeast(directory, directory.Length, throwOnEndOfStream: false) < directory.Length) return new(FontFileKind.Invalid, "", "");
+            for (int i = 0; i < tables; i++)
+            {
+                var entry = directory.AsSpan(i * 16, 16);
+                if (Encoding.ASCII.GetString(entry[..4]) != "name") continue;
+                long offset = BinaryPrimitives.ReadUInt32BigEndian(entry[8..]);
+                long length = BinaryPrimitives.ReadUInt32BigEndian(entry[12..]);
+                if (length is 0 or > 1024 * 1024 || offset + length > stream.Length) return new(FontFileKind.Invalid, "", "");
+                // Fonte compacta: cabeçalho + uma entrada "name" (offset 28) + a tabela.
+                var small = new byte[28 + length];
+                head.CopyTo(small, 0);
+                BinaryPrimitives.WriteUInt16BigEndian(small.AsSpan(4), 1);
+                entry.CopyTo(small.AsSpan(12));
+                BinaryPrimitives.WriteUInt32BigEndian(small.AsSpan(20), 28);
+                stream.Position = offset;
+                if (stream.ReadAtLeast(small.AsSpan(28), (int)length, throwOnEndOfStream: false) < length) return new(FontFileKind.Invalid, "", "");
+                return Inspect(small);
+            }
+            return new(FontFileKind.Invalid, "", "");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return new(FontFileKind.Invalid, "", "");
+        }
+    }
+
     /// <summary>Os arquivos de fonte de dentro de <paramref name="file"/>: ele mesmo, ou as fontes de um .zip.</summary>
     private static List<(string Name, byte[] Data)> Read(string file, List<string> problems)
     {

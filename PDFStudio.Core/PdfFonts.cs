@@ -24,15 +24,27 @@ public static class PdfFonts
             _done = true;
             if (GlobalFontSettings.FontResolver is not null) return;
             if (OperatingSystem.IsWindows()) GlobalFontSettings.FontResolver = _resolver = new GdiFontResolver();
+            else GlobalFontSettings.FontResolver = FileResolver = new FileFontResolver(
+                [FontLibrary.AppFontsFolder, FontLibrary.DownloadedFontsFolder, .. ExtraFontFolders]);
         }
     }
+
+    /// <summary>Pastas de fontes extras fora do Windows (ex.: /system/fonts no Android); definir antes do primeiro <see cref="Ensure"/>.</summary>
+    public static List<string> ExtraFontFolders { get; } = new();
+
+    /// <summary>O localizador por arquivos em uso (fora do Windows), ou null.</summary>
+    internal static FileFontResolver? FileResolver { get; private set; }
 
     private static GdiFontResolver? _resolver;
 
     /// <summary>Esquece as fontes já procuradas (uma fonte que faltava pode ter sido adicionada agora).</summary>
     internal static void Forget()
     {
-        lock (Gate) _resolver?.Forget();
+        lock (Gate)
+        {
+            _resolver?.Forget();
+            FileResolver?.Forget();
+        }
     }
 
     /// <summary>Busca as fontes pelo GDI do Windows. Fontes CFF (.otf "PostScript") não servem para o PDFsharp e ficam de fora.</summary>
