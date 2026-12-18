@@ -31,24 +31,20 @@ public static class Tema
             Escuro => AppCompatDelegate.ModeNightYes,
             _ => AppCompatDelegate.ModeNightFollowSystem,
         };
-        if (Application.Current is { } app)
-            app.UserAppTheme = tema switch { Claro => AppTheme.Light, Escuro => AppTheme.Dark, _ => AppTheme.Unspecified };
+        if (Application.Current is { } app) app.UserAppTheme = ComoAppTheme();
     }
 
-    /// <summary>Aplica o tema guardado assim que o aplicativo existir (a frente não edita App.xaml.cs nem AppStartup).</summary>
+    public static AppTheme ComoAppTheme() => Atual switch { Claro => AppTheme.Light, Escuro => AppTheme.Dark, _ => AppTheme.Unspecified };
+
+    /// <summary>Antes mesmo da tela existir: o Android já cria a janela no tema certo (sem piscar o tema do celular).
+    /// O resto (UserAppTheme) é aplicado pelo App ao ser criado.</summary>
     internal static void AplicarNoInicio()
     {
-        // Antes mesmo da tela existir: o Android já cria a janela no tema certo (sem piscar o tema do celular).
         AppCompatDelegate.DefaultNightMode = Atual switch
         {
             Claro => AppCompatDelegate.ModeNightNo,
             Escuro => AppCompatDelegate.ModeNightYes,
             _ => AppCompatDelegate.ModeNightFollowSystem,
         };
-        _ = Task.Run(async () =>
-        {
-            for (int i = 0; i < 250 && Application.Current is null; i++) await Task.Delay(20);
-            Aplicar();
-        });
     }
 }
