@@ -28,7 +28,8 @@ Leia antes: `MOBILE-ARQUITETURA.md`, `design/mobile/SISTEMA.md`, as telas em `de
    `C:\Users\gilma\AppData\Local\Temp\claude\341504fd233bd0d9\dfe2016e-3e9d-4914-a9df-68ab7ca4a2d0\scratchpad\m1\*.pdf`;
    o gerador está em `...\m1\gen\`) ou gere outros na sua pasta de rascunho.
 7. **Cada frente tem o seu emulador** (já ligado). Compile e instale só nele:
-   `ANDROID_SERIAL=<serial> dotnet build PDFStudio.Mobile/PDFStudio.Mobile.csproj -f net10.0-android -t:Install`
+   `dotnet build PDFStudio.Mobile/PDFStudio.Mobile.csproj -f net10.0-android -t:Install -p:AdbTarget="-s <serial>"`
+   (só `ANDROID_SERIAL` não basta: compila mas não instala no emulador escolhido)
    e use `adb -s <serial> ...` em todo comando. `adb` está em `C:\Users\gilma\AppData\Local\Android\Sdk\platform-tools\adb.exe`.
    No Git Bash use `export MSYS_NO_PATHCONV=1` antes de comandos `adb` com caminhos `/data/...` ou `/sdcard/...`.
    Não desligue nem reinicie os emuladores; não mexa nos outros dois.
