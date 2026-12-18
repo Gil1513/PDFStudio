@@ -5,7 +5,8 @@ using PDFStudio.Mobile.Services;
 namespace PDFStudio.Mobile.Pages;
 
 [QueryProperty(nameof(Caminho), "path")]
-public partial class ViewerPage : ContentPage
+[QueryProperty(nameof(PaginaInicial), "page")]
+public partial class ViewerPage : ContentPage, IViewerHost
 {
     private const double MargemPagina = 12;
 
@@ -19,6 +20,8 @@ public partial class ViewerPage : ContentPage
     private int _paginaAtual;
     private bool _carregou, _falhou;
     private TaskCompletionSource? _larguraPronta = new();
+    private int _paginaPedida;
+    private IDispatcherTimer? _avisoTimer;
 
     public ViewerPage(Func<IPageRenderer> criarRenderer)
     {
@@ -34,6 +37,69 @@ public partial class ViewerPage : ContentPage
             _caminho = value;
             NomeArquivo.Text = Path.GetFileName(value);
             _ = CarregarAsync();
+        }
+    }
+
+    /// <summary>Página (base 0) em que o documento abre; vem de "?page=N". Fora do intervalo vira 0.</summary>
+    public string PaginaInicial { set => _paginaPedida = int.TryParse(value, out int n) ? Math.Max(0, n) : 0; }
+
+    // ---------------------------------------------------------------- IViewerHost
+
+    Page IViewerHost.Page => this;
+    public string OriginalPath => _caminho ?? "";
+    public string CurrentFile => _arquivoAberto;
+    public string DisplayName => Path.GetFileName(_caminho ?? "");
+    public int PageCount => _renderer.PageCount;
+    public int CurrentPage => _paginaAtual;
+    public Microsoft.Maui.Graphics.SizeF PageSize(int index) => _renderer.PageSize(index);
+    public event EventHandler<int>? CurrentPageChanged;
+
+    public Task GoToPageAsync(int index)
+    {
+        if (!_carregou || _itens.Count == 0) return Task.CompletedTask;
+        index = Math.Clamp(index, 0, _itens.Count - 1);
+        if (Zoom.EstaAberto) Zoom.Fechar();
+        AtualizarPilula(index);
+        Paginas.ScrollTo(index, position: ScrollToPosition.Start, animate: false);
+        return Task.CompletedTask;
+    }
+
+    public void ShowPanel(View? panel)
+    {
+        Painel.Content = panel;
+        Painel.IsVisible = panel is not null;
+    }
+
+    public void ShowMessage(string text)
+    {
+        AvisoTexto.Text = text;
+        Aviso.IsVisible = true;
+        _avisoTimer ??= Dispatcher.CreateTimer();
+        _avisoTimer.Stop();
+        _avisoTimer.Interval = TimeSpan.FromSeconds(3);
+        _avisoTimer.IsRepeating = false;
+        _avisoTimer.Tick -= EsconderAviso;
+        _avisoTimer.Tick += EsconderAviso;
+        _avisoTimer.Start();
+    }
+
+    private void EsconderAviso(object? sender, EventArgs e) => Aviso.IsVisible = false;
+
+    private async void OnMais(object? sender, TappedEventArgs e)
+    {
+        var acoes = ViewerActions.All.Where(a => a.IsAvailable?.Invoke(this) ?? true).ToList();
+        if (acoes.Count == 0) return;
+        string? escolha = await DisplayActionSheetAsync(null, "Cancelar", null, [.. acoes.Select(a => a.Title)]);
+        var acao = acoes.FirstOrDefault(a => a.Title == escolha);
+        if (acao is null) return;
+        try
+        {
+            await acao.Run(this);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            await DisplayAlertAsync(acao.Title, "Não foi possível concluir. Tente de novo.", "OK");
         }
     }
 
@@ -93,9 +159,11 @@ public partial class ViewerPage : ContentPage
         if (_renderer.PageCount == 0) return false;
         _arquivoAberto = arquivo;
         _carregou = true;
-        ConstruirLista(0);
+        ConstruirLista(_paginaPedida < _renderer.PageCount ? _paginaPedida : 0);
         Carregando.IsRunning = false;
         Carregando.IsVisible = false;
+        BotaoMais.IsVisible = ViewerActions.All.Count > 0;
+        ViewerActions.RaiseOpened(this);
         return true;
     }
 
@@ -159,8 +227,10 @@ public partial class ViewerPage : ContentPage
 
     private void AtualizarPilula(int indice)
     {
+        bool mudou = indice != _paginaAtual;
         _paginaAtual = indice;
         PilulaTexto.Text = $"{indice + 1} / {_renderer.PageCount}";
+        if (mudou) CurrentPageChanged?.Invoke(this, indice);
     }
 
     // ---------------------------------------------------------------- zoom
@@ -321,8 +391,7 @@ public partial class ViewerPage : ContentPage
             return;
         }
         FecharFolha();
-        AtualizarPilula(numero - 1);
-        Paginas.ScrollTo(numero - 1, position: ScrollToPosition.Start, animate: false);
+        _ = GoToPageAsync(numero - 1);
     }
 
     // ---------------------------------------------------------------- voltar
@@ -349,6 +418,8 @@ public partial class ViewerPage : ContentPage
     protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
     {
         base.OnNavigatedFrom(args);
+        if (_carregou) ViewerActions.RaiseClosed(this);
+        _avisoTimer?.Stop();
         Paginas.ItemsSource = null;
         string[] copias = [.. _copiasTemporarias];
         _copiasTemporarias.Clear();

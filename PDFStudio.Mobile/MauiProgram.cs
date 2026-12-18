@@ -18,6 +18,11 @@ public static class MauiProgram
         builder.Services.AddTransient<Pages.ViewerPage>();
         builder.Services.AddTransient<Pages.ConfiguracoesPage>();
 
+        // Cada frente registra aqui os seus serviços, rotas e ações do visualizador, cada uma no seu arquivo.
+        Frentes.FrenteDocumento.Registrar(builder.Services);
+        Frentes.FrenteInicio.Registrar(builder.Services);
+        Frentes.FrenteRecursos.Registrar(builder.Services);
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif

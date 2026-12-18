@@ -7,10 +7,10 @@
     xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
     Shell.TabBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
 
-        <!-- Barra superior: voltar e nome. Pesquisar e "mais" ficam ocultos até as etapas M4 e seguintes. -->
-        <Grid ColumnDefinitions="Auto,*" HeightRequest="56" Padding="8,0,16,0" BackgroundColor="{t:Tema Superficie}">
+        <!-- Barra superior: voltar, nome e o menu "⋮" (ações registradas em Services/ViewerActions). -->
+        <Grid x:Name="BarraSuperior" ColumnDefinitions="Auto,*,Auto" HeightRequest="56" Padding="8,0,4,0" BackgroundColor="{t:Tema Superficie}">
             <Grid WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Voltar">
                 <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
                 <Grid.GestureRecognizers>
@@ -19,6 +19,12 @@
             </Grid>
             <Label x:Name="NomeArquivo" Grid.Column="1" FontSize="17" TextColor="{t:Tema Texto}" VerticalOptions="Center"
                    LineBreakMode="TailTruncation" MaxLines="1" Margin="4,0,0,0" />
+            <Grid x:Name="BotaoMais" Grid.Column="2" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Mais opções">
+                <c:Icone Nome="mais" Cor="{t:Tema Texto}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnMais" />
+                </Grid.GestureRecognizers>
+            </Grid>
         </Grid>
         <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
 
@@ -52,11 +58,21 @@
 
             <c:ZoomLayer x:Name="Zoom" BackgroundColor="{t:Tema FundoDocumento}" />
 
+            <!-- Aviso curto (IViewerHost.ShowMessage) -->
+            <Border x:Name="Aviso" IsVisible="False" InputTransparent="True" HorizontalOptions="Center" VerticalOptions="End"
+                    Margin="16,0,16,72" Padding="16,10" StrokeThickness="0" BackgroundColor="{StaticResource PilulaPagina}">
+                <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                <Label x:Name="AvisoTexto" FontSize="14" TextColor="{StaticResource PilulaPaginaTexto}" />
+            </Border>
+
             <ActivityIndicator x:Name="Carregando" IsRunning="True" Color="{t:Tema Acao}" HorizontalOptions="Center" VerticalOptions="Center" />
         </Grid>
 
+        <!-- Painel acima da barra de modos (IViewerHost.ShowPanel), ex.: leitor de voz -->
+        <ContentView x:Name="Painel" Grid.Row="3" IsVisible="False" />
+
         <!-- Barra de modos: só "Ler" vale no M1 -->
-        <Grid Grid.Row="3" RowDefinitions="1,72" BackgroundColor="{t:Tema Superficie}">
+        <Grid Grid.Row="4" RowDefinitions="1,72" BackgroundColor="{t:Tema Superficie}">
             <BoxView HeightRequest="1" Color="{t:Tema Borda}" />
             <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*">
                 <VerticalStackLayout Spacing="4" VerticalOptions="Center" SemanticProperties.Description="Ler, ativo">
@@ -94,7 +110,7 @@
         </Grid>
 
         <!-- Folhas inferiores (senha e "ir para página") -->
-        <Grid x:Name="Folha" Grid.RowSpan="4" IsVisible="False">
+        <Grid x:Name="Folha" Grid.RowSpan="5" IsVisible="False">
             <BoxView Color="{StaticResource Veu}">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnToqueFora" />

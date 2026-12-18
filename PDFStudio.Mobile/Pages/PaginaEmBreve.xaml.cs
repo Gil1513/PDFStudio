@@ -14,7 +14,3 @@ public partial class PaginaEmBreve : ContentPage
 
     private async void OnVoltar(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("..");
 }
-
-public sealed class ArquivosPage() : PaginaEmBreve("Arquivos");
-public sealed class FerramentasPage() : PaginaEmBreve("Ferramentas");
-public sealed class ConfiguracoesPage() : PaginaEmBreve("Configurações", comVoltar: true);

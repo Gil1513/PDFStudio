@@ -3,8 +3,15 @@ using Android.Provider;
 
 namespace PDFStudio.Mobile.Services;
 
-public sealed class AndroidFileService : IFileService
+public sealed partial class AndroidFileService : IFileService
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Android.Net.Uri> _origens = new();
+
+    public Android.Net.Uri? OriginOf(string localPath) => _origens.TryGetValue(localPath, out var uri) ? uri : null;
+
+    /// <summary>Anota de onde veio uma cópia local (para "Salvar" de volta no lugar original quando houver permissão).</summary>
+    internal static void RegistrarOrigem(string localPath, Android.Net.Uri uri) => _origens[localPath] = uri;
+
     private static readonly TimeSpan IdadeMaxima = TimeSpan.FromDays(7);
 
     /// <summary>Pasta onde ficam as cópias dos arquivos abertos (uma subpasta por abertura).</summary>
@@ -28,7 +35,9 @@ public sealed class AndroidFileService : IFileService
         var contexto = Android.App.Application.Context;
         var resolver = contexto.ContentResolver ?? throw new IOException("Sem acesso ao arquivo.");
         await using var origem = resolver.OpenInputStream(uri) ?? throw new IOException("Não foi possível ler o arquivo.");
-        return await CopiarAsync(origem, NomeDe(resolver, uri));
+        string copia = await CopiarAsync(origem, NomeDe(resolver, uri));
+        RegistrarOrigem(copia, uri);
+        return copia;
     }
 
     private static string NomeDe(ContentResolver resolver, Android.Net.Uri uri)

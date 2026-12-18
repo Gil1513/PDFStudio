@@ -8,12 +8,13 @@ public static class Navegacao
     /// <summary>O Shell da janela principal, ou null enquanto a janela ainda não existe (Shell.Current lança nesse caso).</summary>
     private static Shell? ShellAtual => Application.Current?.Windows.FirstOrDefault()?.Page as Shell;
 
-    public static Task AbrirVisualizadorAsync(string caminho)
+    /// <summary>Abre o visualizador; <paramref name="pagina"/> (base 0) é onde o documento começa.</summary>
+    public static Task AbrirVisualizadorAsync(string caminho, int pagina = 0)
     {
         // Já está num visualizador ("Abrir com" chegou com outro arquivo): troca em vez de empilhar.
         var shell = ShellAtual ?? throw new InvalidOperationException("A tela ainda não existe.");
         string prefixo = shell.CurrentPage is Pages.ViewerPage ? "../" : "";
-        return shell.GoToAsync($"{prefixo}viewer?path={Uri.EscapeDataString(caminho)}");
+        return shell.GoToAsync($"{prefixo}viewer?path={Uri.EscapeDataString(caminho)}&page={pagina}");
     }
 
     /// <summary>Guarda um arquivo que chegou de fora (importa quando for processado).</summary>
