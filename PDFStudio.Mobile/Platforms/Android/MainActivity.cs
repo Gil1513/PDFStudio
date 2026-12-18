@@ -56,6 +56,12 @@ public class MainActivity : MauiAppCompatActivity
         if (savedInstanceState is null) ReceberDe(Intent); // recriar a tela (ex.: tema) não reabre o arquivo
     }
 
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        if (ActivityResults.Deliver(requestCode, resultCode, data)) return;
+        base.OnActivityResult(requestCode, resultCode, data); // o MAUI usa para FilePicker, MediaPicker etc.
+    }
+
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
