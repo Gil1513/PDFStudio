@@ -9,15 +9,11 @@ public partial class PropriedadesPage : ContentPage
 {
     private static readonly CultureInfo Pt = new("pt-BR");
     private readonly IViewerHost _host;
-    private readonly int _paginaAntes;
 
     public PropriedadesPage(IViewerHost host)
     {
         InitializeComponent();
         _host = host;
-        _paginaAntes = host.CurrentPage;
-        // Ao voltar, o visualizador recomeçava da página 1: devolve a pessoa de onde ela estava.
-        Disappearing += async (_, _) => { await Task.Delay(250); await _host.GoToPageAsync(_paginaAntes); };
         Loaded += async (_, _) => await CarregarAsync();
     }
 

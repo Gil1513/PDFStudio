@@ -27,10 +27,33 @@ public sealed partial class AndroidFileService
         }
         if (saida is null) return false;
 
-        await using (saida)
-        await using (var entrada = File.OpenRead(arquivo))
-            await entrada.CopyToAsync(saida);
+        try
+        {
+            await using (saida)
+            await using (var entrada = File.OpenRead(arquivo))
+                await entrada.CopyToAsync(saida);
+        }
+        catch
+        {
+            // "wt" já apagou o original: devolve o conteúdo de antes, que a cópia local ainda guarda.
+            await RestaurarOrigemAsync(resolver, uri, copiaLocal);
+            throw;
+        }
         return true;
+    }
+
+    private static async Task RestaurarOrigemAsync(ContentResolver resolver, Android.Net.Uri uri, string copiaLocal)
+    {
+        try
+        {
+            await using var saida = resolver.OpenOutputStream(uri, "wt") ?? throw new IOException("sem escrita");
+            await using var antes = File.OpenRead(copiaLocal);
+            await antes.CopyToAsync(saida);
+        }
+        catch (Exception ex)
+        {
+            Android.Util.Log.Error("PDFStudio", $"Não foi possível restaurar o arquivo original depois de falhar ao salvar: {ex}");
+        }
     }
 
     public async Task<string?> GravarCopiaAsync(string copiaLocal, string nomeSugerido, string arquivo)

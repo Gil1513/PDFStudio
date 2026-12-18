@@ -8,21 +8,12 @@ public partial class MarcadoresPage : ContentPage
 {
     private readonly IViewerHost _host;
     private readonly List<Bookmark> _marcadores;
-    private readonly int _paginaAntes;
-    private bool _foiParaMarcador;
 
     public MarcadoresPage(IViewerHost host, List<Bookmark> marcadores)
     {
         InitializeComponent();
         _host = host;
         _marcadores = marcadores;
-        _paginaAntes = host.CurrentPage;
-        Disappearing += async (_, _) =>
-        {
-            if (_foiParaMarcador) return;
-            await Task.Delay(250);
-            await _host.GoToPageAsync(_paginaAntes);
-        };
         Carregando.IsRunning = false;
         Carregando.IsVisible = false;
         Montar();
@@ -80,7 +71,6 @@ public partial class MarcadoresPage : ContentPage
             _host.ShowMessage("Este marcador não leva a uma página do documento.");
             return;
         }
-        _foiParaMarcador = true;
         await Navigation.PopModalAsync();
         await Task.Delay(250);
         await _host.GoToPageAsync(Math.Clamp(pagina, 0, Math.Max(0, _host.PageCount - 1)));

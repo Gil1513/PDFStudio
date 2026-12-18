@@ -22,8 +22,6 @@ public sealed class Acervo
     private readonly object _paginaTrava = new();
     private readonly Timer _gravarPagina;
     private (string Caminho, int Pagina)? _paginaPendente;
-    private int _paginaAoAbrir;
-    private long _abertoEm;
 
     private Acervo()
     {
@@ -36,8 +34,6 @@ public sealed class Acervo
     {
         var acervo = Atual;
         acervo.Recentes.Add(host.OriginalPath);
-        acervo._paginaAoAbrir = host.CurrentPage;
-        acervo._abertoEm = Environment.TickCount64;
 #if DEBUG
         Android.Util.Log.Info("PDFStudio.Origem", $"{host.DisplayName}: origem={OrigensStore.Obter(host.OriginalPath) ?? "(desconhecida)"}, página inicial={host.CurrentPage + 1}");
 #endif
@@ -55,9 +51,6 @@ public sealed class Acervo
     private void AoMudarPagina(object? sender, int pagina)
     {
         if (sender is not IViewerHost host) return;
-        // Ao abrir numa página adiante, o visualizador ainda avisa "página 1" nos primeiros instantes (a lista começa em zero
-        // antes de rolar até lá). Esse aviso falso não pode apagar a página guardada.
-        if (_paginaAoAbrir > 0 && pagina != _paginaAoAbrir && Environment.TickCount64 - _abertoEm < 2000) return;
         lock (_paginaTrava) _paginaPendente = (host.OriginalPath, pagina + 1); // o Core guarda base 1
         _gravarPagina.Change(EsperaGravarPagina, Timeout.InfiniteTimeSpan);
     }
