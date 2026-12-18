@@ -8,7 +8,7 @@ namespace PDFStudio.Mobile.Comentar;
 // rola); com "não" o dedo é da lista. Segundo dedo sempre devolve o gesto à lista (rolagem com dois dedos).
 public sealed partial class SessaoComentario
 {
-    private enum Modo { Nenhum, Traco, Forma, Marcacao, AlcaTexto, SelecaoLonga, Mover, Redimensionar }
+    private enum Modo { Nenhum, Escolha, Traco, Forma, Marcacao, AlcaTexto, SelecaoLonga, Mover, Redimensionar }
 
     /// <summary>Tamanho do alvo das alças e da área de toque em volta dos comentários, em dp.</summary>
     private const double AlvoDp = 28;
@@ -43,6 +43,8 @@ public sealed partial class SessaoComentario
 
     private Modo Classificar(int pagina, PointF pt, PageViewport vp)
     {
+        if (EscolhaCaptura) return Modo.Escolha;
+        if (_escolha is not null) return Modo.Nenhum; // escolha de ponto: um dedo rola, o toque curto escolhe
         if (_selTexto is { } st && st.Pagina == pagina && AlcaDeTextoProxima(st, pt, vp) is { } alca)
         {
             _alcaEscolhida = alca;
@@ -73,6 +75,9 @@ public sealed partial class SessaoComentario
         _ptInicio = ptDown;
         switch (_modo)
         {
+            case Modo.Escolha:
+                EscolhaInicio(pagina, ptDown);
+                break;
             case Modo.Traco:
                 if (_tracos.Count > 0 && _tracoPag != pagina) _ = GravarTracosAsync(); // começou em outra página: grava o que havia
                 _tracoPag = pagina;
@@ -106,6 +111,9 @@ public sealed partial class SessaoComentario
         if (pagina != _pagGesto) return;
         switch (_modo)
         {
+            case Modo.Escolha:
+                EscolhaMover(pagina, pt);
+                break;
             case Modo.Traco when _tracoAtual is { } traco:
                 var ultimo = traco[^1];
                 if (Math.Abs(pt.X - ultimo.X) + Math.Abs(pt.Y - ultimo.Y) >= vp.DpParaPt(1.2)) traco.Add(pt);
@@ -134,6 +142,9 @@ public sealed partial class SessaoComentario
         _modo = Modo.Nenhum;
         switch (modo)
         {
+            case Modo.Escolha:
+                EscolhaFim(pagina, pt);
+                return;
             case Modo.Traco:
                 if (_tracoAtual is { Count: >= 2 } t) _tracos.Add(t);
                 _tracoAtual = null;
@@ -160,6 +171,7 @@ public sealed partial class SessaoComentario
     {
         var modo = _modo;
         _modo = Modo.Nenhum;
+        if (modo == Modo.Escolha) { EscolhaCancelarArrasto(); return; }
         _tracoAtual = null;
         _formaIni = _formaFim = null;
         _previaRect = null;
@@ -174,6 +186,7 @@ public sealed partial class SessaoComentario
 
     public void Toque(int pagina, PointF pt, PageViewport vp)
     {
+        if (EscolhaToque(pagina, pt)) return;
         if (_selTexto is not null)
         {
             LimparSelecaoDeTexto();
@@ -203,6 +216,7 @@ public sealed partial class SessaoComentario
     /// <summary>Toque longo. Devolve true se começou uma seleção de texto que o mesmo dedo pode continuar arrastando.</summary>
     public bool ToqueLongo(int pagina, PointF pt, PageViewport vp)
     {
+        if (_escolha is not null) return false;
         if (Ferramenta.Desenha() || Ferramenta is Ferramenta.Texto or Ferramenta.Nota or Ferramenta.Carimbo) return false;
         if (Ferramenta == Ferramenta.Selecionar && ComentarioEm(pagina, pt, vp.DpParaPt(10)) is { } c)
         {

@@ -18,6 +18,7 @@ public sealed partial class SessaoComentario
         DesenharTracos(canvas, pagina, k);
         DesenharForma(canvas, pagina, k);
         DesenharComentarioSelecionado(canvas, pagina, k);
+        DesenharEscolha(canvas, pagina, k);
     }
 
     private void DesenharSelecaoDeTexto(ICanvas canvas, int pagina, float k)

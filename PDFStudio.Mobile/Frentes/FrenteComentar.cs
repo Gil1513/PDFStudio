@@ -22,5 +22,18 @@ public static class FrenteComentar
         CopiaDeExibicao.LimparAntigas();
         ViewerModes.Add(new ViewerMode("Comentar", host => host.Comentarios.EntrarAsync()));
         ViewerActions.Add(new ViewerAction("Comentários", 41, ListaDeComentarios.MostrarAsync));
+#if DEBUG
+        // Testes do ponto de encaixe "escolher na página" (usado por Editar e Assinar).
+        ViewerActions.Add(new ViewerAction("Teste: escolher área", 998, async host =>
+        {
+            var e = await host.Comentarios.EscolherAreaAsync("Arraste para marcar uma área.");
+            host.ShowMessage(e is { } r ? $"Página {r.Pagina + 1}: {r.Area.X:0},{r.Area.Y:0} {r.Area.Width:0}×{r.Area.Height:0} pt" : "Cancelado");
+        }));
+        ViewerActions.Add(new ViewerAction("Teste: escolher ponto", 999, async host =>
+        {
+            var e = await host.Comentarios.EscolherPontoAsync("Toque onde deve ficar.");
+            host.ShowMessage(e is { } r ? $"Página {r.Pagina + 1}: {r.Ponto.X:0},{r.Ponto.Y:0} pt" : "Cancelado");
+        }));
+#endif
     }
 }

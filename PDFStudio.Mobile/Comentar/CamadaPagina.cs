@@ -104,6 +104,7 @@ public sealed class CamadaPagina : GraphicsView, IDrawable
 
     internal void AoToqueDuplo(PointF dp)
     {
+        if (Sessao?.Escolhendo == true) return;
         var f = Sessao?.Ferramenta;
         if (f is Ferramenta.Realcar or Ferramenta.Sublinhar or Ferramenta.Riscar or Ferramenta.Caneta or Ferramenta.Forma
             or Ferramenta.Texto or Ferramenta.Nota or Ferramenta.Carimbo) return;
