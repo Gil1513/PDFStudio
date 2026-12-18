@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Pages.PaginaEmBreve"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="Auto,*" HeightRequest="56" Padding="4,0,4,0" BackgroundColor="{t:Tema Superficie}">
+            <Grid x:Name="BotaoVoltar" WidthRequest="48" HeightRequest="48" IsVisible="False" SemanticProperties.Description="Voltar">
+                <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnVoltar" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Label x:Name="TituloLabel" Grid.Column="1" Style="{StaticResource TituloTela}" VerticalOptions="Center" Margin="12,0,0,0" />
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
+        <VerticalStackLayout Grid.Row="2" VerticalOptions="Center" Padding="32" Spacing="8">
+            <Label Text="Chega numa próxima versão." Style="{StaticResource Corpo}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

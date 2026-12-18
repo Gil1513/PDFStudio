@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Tokens de design/mobile/SISTEMA.md. Cada cor existe em duas chaves (Claro/Escuro); as telas usam {t:Tema Chave}. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="FundoClaro">#F4F6FA</Color>
+    <Color x:Key="FundoEscuro">#1A1D29</Color>
+    <Color x:Key="SuperficieClaro">#FFFFFF</Color>
+    <Color x:Key="SuperficieEscuro">#232737</Color>
+    <Color x:Key="SuperficieElevadaClaro">#EEF1F7</Color>
+    <Color x:Key="SuperficieElevadaEscuro">#2B3043</Color>
+    <Color x:Key="BordaClaro">#DDE2EC</Color>
+    <Color x:Key="BordaEscuro">#363C52</Color>
+    <Color x:Key="TextoClaro">#1A1D29</Color>
+    <Color x:Key="TextoEscuro">#E8EBF2</Color>
+    <Color x:Key="TextoSuaveClaro">#5B6275</Color>
+    <Color x:Key="TextoSuaveEscuro">#A3AAC0</Color>
+    <Color x:Key="AcaoClaro">#2F6FEB</Color>
+    <Color x:Key="AcaoEscuro">#79A6FF</Color>
+    <Color x:Key="SobreAcaoClaro">#FFFFFF</Color>
+    <Color x:Key="SobreAcaoEscuro">#0E1530</Color>
+    <Color x:Key="AcaoSuaveClaro">#E3ECFD</Color>
+    <Color x:Key="AcaoSuaveEscuro">#24345C</Color>
+    <Color x:Key="PerigoClaro">#C8372D</Color>
+    <Color x:Key="PerigoEscuro">#FF8A80</Color>
+    <Color x:Key="SucessoClaro">#1E8E4E</Color>
+    <Color x:Key="SucessoEscuro">#6FD39A</Color>
+    <Color x:Key="AlertaClaro">#B26A00</Color>
+    <Color x:Key="AlertaEscuro">#FFB74D</Color>
+    <Color x:Key="EstrelaClaro">#E0A11B</Color>
+    <Color x:Key="EstrelaEscuro">#F5B83D</Color>
+    <Color x:Key="FundoDocumentoClaro">#C9CED9</Color>
+    <Color x:Key="FundoDocumentoEscuro">#11131B</Color>
+
+    <!-- Fixas nos dois temas -->
+    <Color x:Key="Papel">#FFFFFF</Color>
+    <Color x:Key="PilulaPagina">#D11A1D29</Color>
+    <Color x:Key="PilulaPaginaTexto">#FFFFFF</Color>
+    <Color x:Key="Veu">#610A0C14</Color>
+
+    <Color x:Key="MarcaAmarelo">#FFE066</Color>
+    <Color x:Key="MarcaVerde">#8CE99A</Color>
+    <Color x:Key="MarcaAzul">#74C0FC</Color>
+    <Color x:Key="MarcaRosa">#F783AC</Color>
+    <Color x:Key="MarcaLaranja">#FFA94D</Color>
+    <Color x:Key="MarcaVermelho">#FF6B6B</Color>
+    <Color x:Key="CanetaVermelho">#E03131</Color>
+    <Color x:Key="CanetaAzul">#1C7ED6</Color>
+    <Color x:Key="CanetaVerde">#2F9E44</Color>
+    <Color x:Key="CanetaPreto">#000000</Color>
+</ResourceDictionary>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="PDFStudio.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:PDFStudio.Mobile.Pages"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
+    Title="PDF Studio"
+    FlyoutBehavior="Disabled"
+    Shell.TabBarBackgroundColor="{t:Tema Superficie}"
+    Shell.TabBarForegroundColor="{t:Tema Acao}"
+    Shell.TabBarTitleColor="{t:Tema Texto}"
+    Shell.TabBarUnselectedColor="{t:Tema TextoSuave}">
+
+    <TabBar>
+        <ShellContent Title="Início" Icon="ic_casa" Route="inicio" ContentTemplate="{DataTemplate local:InicioPage}" />
+        <ShellContent Title="Arquivos" Icon="ic_pasta" Route="arquivos" ContentTemplate="{DataTemplate local:ArquivosPage}" />
+        <ShellContent Title="Ferramentas" Icon="ic_ferramentas" Route="ferramentas" ContentTemplate="{DataTemplate local:FerramentasPage}" />
+    </TabBar>
+
+</Shell>

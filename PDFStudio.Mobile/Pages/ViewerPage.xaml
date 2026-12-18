@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Pages.ViewerPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
+    Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- Barra superior: voltar e nome. Pesquisar e "mais" ficam ocultos até as etapas M4 e seguintes. -->
+        <Grid ColumnDefinitions="Auto,*" HeightRequest="56" Padding="8,0,16,0" BackgroundColor="{t:Tema Superficie}">
+            <Grid WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Voltar">
+                <c:Icone Nome="voltar" Cor="{t:Tema Texto}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnVoltar" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Label x:Name="NomeArquivo" Grid.Column="1" FontSize="17" TextColor="{t:Tema Texto}" VerticalOptions="Center"
+                   LineBreakMode="TailTruncation" MaxLines="1" Margin="4,0,0,0" />
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
+
+        <!-- Documento -->
+        <Grid Grid.Row="2" BackgroundColor="{t:Tema FundoDocumento}">
+            <CollectionView x:Name="Paginas" Margin="0,6" SelectionMode="None" Scrolled="OnRolou" VerticalScrollBarVisibility="Never">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="c:PageItem">
+                        <c:PageView Item="{Binding .}" HorizontalOptions="Center" Margin="12,6"
+                                    DoubleTapped="OnPaginaZoom" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Pílula "N / total": toque abre "Ir para página" -->
+            <Grid x:Name="Pilula" HorizontalOptions="End" VerticalOptions="End" Margin="8,8,8,8" HeightRequest="48" IsVisible="False"
+                  SemanticProperties.Description="Ir para página">
+                <Border HeightRequest="36" Padding="14,0" VerticalOptions="Center" StrokeThickness="0" BackgroundColor="{StaticResource PilulaPagina}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="18" />
+                    </Border.StrokeShape>
+                    <Label x:Name="PilulaTexto" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource PilulaPaginaTexto}" VerticalOptions="Center" />
+                </Border>
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPilula" />
+                </Grid.GestureRecognizers>
+            </Grid>
+
+            <c:ZoomLayer x:Name="Zoom" BackgroundColor="{t:Tema FundoDocumento}" />
+
+            <ActivityIndicator x:Name="Carregando" IsRunning="True" Color="{t:Tema Acao}" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Barra de modos: só "Ler" vale no M1 -->
+        <Grid Grid.Row="3" RowDefinitions="1,72" BackgroundColor="{t:Tema Superficie}">
+            <BoxView HeightRequest="1" Color="{t:Tema Borda}" />
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*">
+                <VerticalStackLayout Spacing="4" VerticalOptions="Center" SemanticProperties.Description="Ler, ativo">
+                    <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="{t:Tema Acao}">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
+                        <c:Icone Nome="ler" Cor="{t:Tema SobreAcao}" />
+                    </Border>
+                    <Label Text="Ler" Style="{StaticResource RotuloFerramenta}" TextColor="{t:Tema Texto}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Comentar, indisponível">
+                    <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
+                        <c:Icone Nome="comentar" Cor="{t:Tema TextoSuave}" />
+                    </Border>
+                    <Label Text="Comentar" Style="{StaticResource RotuloFerramenta}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Editar, indisponível">
+                    <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
+                        <c:Icone Nome="editar" Cor="{t:Tema TextoSuave}" />
+                    </Border>
+                    <Label Text="Editar" Style="{StaticResource RotuloFerramenta}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="3" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Assinar, indisponível">
+                    <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
+                        <c:Icone Nome="assinar" Cor="{t:Tema TextoSuave}" />
+                    </Border>
+                    <Label Text="Assinar" Style="{StaticResource RotuloFerramenta}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="4" Spacing="4" VerticalOptions="Center" IsEnabled="False" Opacity="0.4" SemanticProperties.Description="Organizar, indisponível">
+                    <Border WidthRequest="52" HeightRequest="32" HorizontalOptions="Center" StrokeThickness="0" BackgroundColor="Transparent">
+                        <c:Icone Nome="organizar" Cor="{t:Tema TextoSuave}" />
+                    </Border>
+                    <Label Text="Organizar" Style="{StaticResource RotuloFerramenta}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Grid>
+
+        <!-- Folhas inferiores (senha e "ir para página") -->
+        <Grid x:Name="Folha" Grid.RowSpan="4" IsVisible="False">
+            <BoxView Color="{StaticResource Veu}">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnToqueFora" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border x:Name="FolhaSenha" IsVisible="False" VerticalOptions="End" Padding="16,16,16,24" StrokeThickness="0"
+                    BackgroundColor="{t:Tema Superficie}">
+                <Border.StrokeShape><RoundRectangle CornerRadius="16,16,0,0" /></Border.StrokeShape>
+                <Border.Shadow><Shadow Brush="Black" Offset="0,-6" Radius="10" Opacity="0.2" /></Border.Shadow>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Este PDF tem senha" Style="{StaticResource TituloSecao}" />
+                    <Label Text="Digite a senha para abrir o documento. Ela não é guardada." Style="{StaticResource Legenda}" />
+                    <Label Text="Senha" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema Texto}" />
+                    <Entry x:Name="CampoSenha" IsPassword="True" ReturnType="Done" Completed="OnSenhaConfirmar"
+                           TextColor="{t:Tema Texto}" BackgroundColor="{t:Tema SuperficieElevada}" HeightRequest="48"
+                           SemanticProperties.Description="Senha do PDF" TextChanged="OnSenhaMudou" />
+                    <Label x:Name="ErroSenha" IsVisible="False" FontSize="14" TextColor="{t:Tema Perigo}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Cancelar" Style="{StaticResource BotaoSecundario}" Clicked="OnSenhaCancelar" />
+                        <Button x:Name="BotaoAbrir" Grid.Column="1" Text="Abrir" Style="{StaticResource BotaoPrimario}" Clicked="OnSenhaConfirmar" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="FolhaPagina" IsVisible="False" VerticalOptions="End" Padding="16,16,16,24" StrokeThickness="0"
+                    BackgroundColor="{t:Tema Superficie}">
+                <Border.StrokeShape><RoundRectangle CornerRadius="16,16,0,0" /></Border.StrokeShape>
+                <Border.Shadow><Shadow Brush="Black" Offset="0,-6" Radius="10" Opacity="0.2" /></Border.Shadow>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Ir para página" Style="{StaticResource TituloSecao}" />
+                    <Entry x:Name="CampoPagina" Keyboard="Numeric" ReturnType="Go" Completed="OnIrConfirmar"
+                           TextColor="{t:Tema Texto}" BackgroundColor="{t:Tema SuperficieElevada}" HeightRequest="48"
+                           SemanticProperties.Description="Número da página" />
+                    <Label x:Name="ErroPagina" IsVisible="False" FontSize="14" TextColor="{t:Tema Perigo}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Cancelar" Style="{StaticResource BotaoSecundario}" Clicked="OnIrCancelar" />
+                        <Button Grid.Column="1" Text="Ir" Style="{StaticResource BotaoPrimario}" Clicked="OnIrConfirmar" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

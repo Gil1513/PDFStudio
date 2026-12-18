@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Pages.InicioPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
+    Title="Início">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="*,Auto" HeightRequest="56" Padding="16,0,4,0" BackgroundColor="{t:Tema Superficie}">
+            <Label Text="PDF Studio" Style="{StaticResource TituloTela}" VerticalOptions="Center" />
+            <Grid Grid.Column="1" WidthRequest="48" HeightRequest="48" SemanticProperties.Description="Configurações">
+                <c:Icone Nome="config" Cor="{t:Tema Texto}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnConfiguracoes" />
+                </Grid.GestureRecognizers>
+            </Grid>
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
+
+        <Grid Grid.Row="2">
+            <VerticalStackLayout VerticalOptions="Center" Padding="32,0,32,64" Spacing="12">
+                <c:Icone Nome="abrir" Cor="{t:Tema TextoSuave}" WidthRequest="56" HeightRequest="56" />
+                <Label Text="Abra um PDF para começar" Style="{StaticResource TituloSecao}" HorizontalTextAlignment="Center" />
+                <Label Text="Escolha um arquivo do aparelho para ler." Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <Border x:Name="Fab" HorizontalOptions="End" VerticalOptions="End" Margin="16" HeightRequest="56"
+                    Padding="18,0,24,0" StrokeThickness="0" BackgroundColor="{t:Tema Acao}"
+                    SemanticProperties.Description="Abrir PDF">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="#142860" Offset="0,6" Radius="8" Opacity="0.3" />
+                </Border.Shadow>
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                    <c:Icone Nome="abrir" Cor="{t:Tema SobreAcao}" />
+                    <Label Text="Abrir PDF" FontSize="16" FontAttributes="Bold" TextColor="{t:Tema SobreAcao}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnAbrirPdf" />
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

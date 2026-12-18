@@ -129,6 +129,21 @@ public static class PdfPasswords
         }
     }
 
+    /// <summary>
+    /// Grava em <paramref name="output"/> uma cópia legível de um PDF só com senha de permissões (abre sem senha, mas
+    /// com restrições), para leitores que recusam esse tipo de arquivo (ex.: o do Android). O original não muda.
+    /// Devolve false, sem gravar nada, quando há senha para ABRIR ou a cópia não pôde ser montada.
+    /// </summary>
+    public static bool TryWriteReadableCopy(string input, string output)
+    {
+        byte[] bytes;
+        try { bytes = File.ReadAllBytes(input); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+        if (!TryUnlockRestricted(bytes, out var unlocked)) return false;
+        File.WriteAllBytes(output, unlocked);
+        return true;
+    }
+
     /// <summary>Leva as informações do documento (título, autor…) para a cópia, só os campos que são texto.</summary>
     private static void CopyInfo(PdfDocument src, PdfDocument dst)
     {

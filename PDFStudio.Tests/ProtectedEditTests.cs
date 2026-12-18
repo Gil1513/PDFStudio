@@ -47,3 +47,34 @@ public class ProtectedEditTests
         Assert.False(File.Exists(output));
     }
 }
+
+public class ReadableCopyTests
+{
+    [Fact]
+    public void RestrictedPdf_GetsAReadableCopyWithoutRestrictions()
+    {
+        string dir = TestPdfs.TempDir();
+        string input = ContentBlockTests.Sample(dir);
+        string locked = Path.Combine(dir, "protegido.pdf");
+        PdfPasswords.Protect(input, new PasswordOptions("", PermissionsPassword: "dono123", AllowEdit: false), locked);
+        byte[] before = File.ReadAllBytes(locked);
+
+        string copy = Path.Combine(dir, "copia.pdf");
+        Assert.True(PdfPasswords.TryWriteReadableCopy(locked, copy));
+        Assert.Equal(PasswordState.None, PdfPasswords.Inspect(copy));
+        Assert.Equal(before, File.ReadAllBytes(locked));
+    }
+
+    [Fact]
+    public void PdfWithOpenPassword_WritesNothing()
+    {
+        string dir = TestPdfs.TempDir();
+        string input = ContentBlockTests.Sample(dir);
+        string locked = Path.Combine(dir, "com-senha.pdf");
+        PdfPasswords.Protect(input, new PasswordOptions("abrir123", PermissionsPassword: "dono123"), locked);
+
+        string copy = Path.Combine(dir, "copia.pdf");
+        Assert.False(PdfPasswords.TryWriteReadableCopy(locked, copy));
+        Assert.False(File.Exists(copy));
+    }
+}

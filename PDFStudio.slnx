@@ -2,4 +2,5 @@
   <Project Path="PDFStudio.Core/PDFStudio.Core.csproj" />
   <Project Path="PDFStudio.Tests/PDFStudio.Tests.csproj" />
   <Project Path="PDFStudio/PDFStudio.csproj" />
+  <Project Path="PDFStudio.Mobile/PDFStudio.Mobile.csproj" />
 </Solution>
