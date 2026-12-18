@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:b="clr-namespace:PDFStudio.Mobile.Services.Biblioteca"
     xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
     Title="Início">
 
@@ -20,11 +21,22 @@
         <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
 
         <Grid Grid.Row="2">
-            <VerticalStackLayout VerticalOptions="Center" Padding="32,0,32,64" Spacing="12">
+            <CollectionView x:Name="Lista" SelectionMode="None" IsVisible="False">
+                <CollectionView.Header>
+                    <Label Text="Recentes" Style="{StaticResource TituloSecao}" Margin="16,16,16,4" />
+                </CollectionView.Header>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="96" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+
+            <VerticalStackLayout x:Name="Vazio" VerticalOptions="Center" Padding="32,0,32,64" Spacing="12">
                 <c:Icone Nome="abrir" Cor="{t:Tema TextoSuave}" WidthRequest="56" HeightRequest="56" />
                 <Label Text="Abra um PDF para começar" Style="{StaticResource TituloSecao}" HorizontalTextAlignment="Center" />
                 <Label Text="Escolha um arquivo do aparelho para ler." Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
+
+            <b:AvisoRapido x:Name="Aviso" />
 
             <Border x:Name="Fab" HorizontalOptions="End" VerticalOptions="End" Margin="16" HeightRequest="56"
                     Padding="18,0,24,0" StrokeThickness="0" BackgroundColor="{t:Tema Acao}"

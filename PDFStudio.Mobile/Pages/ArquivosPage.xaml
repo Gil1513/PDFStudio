@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="PDFStudio.Mobile.Pages.ArquivosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:c="clr-namespace:PDFStudio.Mobile.Controls"
+    xmlns:b="clr-namespace:PDFStudio.Mobile.Services.Biblioteca"
+    xmlns:t="clr-namespace:PDFStudio.Mobile.Markup"
+    Title="Arquivos">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+        <Grid HeightRequest="56" Padding="16,0,16,0" BackgroundColor="{t:Tema Superficie}">
+            <Label Text="Arquivos" Style="{StaticResource TituloTela}" VerticalOptions="Center" />
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" Color="{t:Tema Borda}" />
+
+        <Button Grid.Row="2" Text="Abrir do aparelho" Style="{StaticResource BotaoPrimario}" Margin="16,12,16,0"
+                Clicked="OnAbrirDoAparelho" SemanticProperties.Description="Abrir um PDF do aparelho" />
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="16,12,16,0">
+            <Border StrokeThickness="0" BackgroundColor="{t:Tema SuperficieElevada}" HeightRequest="48" Padding="12,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <c:Icone Nome="busca" Cor="{t:Tema TextoSuave}" />
+                    <Entry x:Name="Busca" Grid.Column="1" Placeholder="Buscar pelo nome" ReturnType="Search"
+                           TextColor="{t:Tema Texto}" PlaceholderColor="{t:Tema TextoSuave}" BackgroundColor="Transparent"
+                           SemanticProperties.Description="Buscar documento pelo nome"
+                           TextChanged="OnBuscaMudou" />
+                    <Grid x:Name="LimparBusca" Grid.Column="2" WidthRequest="40" HeightRequest="40" IsVisible="False"
+                          SemanticProperties.Description="Limpar a busca">
+                        <c:Icone Nome="fechar" Cor="{t:Tema TextoSuave}" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLimparBusca" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <HorizontalStackLayout x:Name="Ordens" Grid.Row="4" Spacing="8" Padding="16,12,16,4" />
+
+        <Grid Grid.Row="5">
+            <CollectionView x:Name="Lista" SelectionMode="None">
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+            <VerticalStackLayout x:Name="Vazio" VerticalOptions="Center" Padding="32,0,32,64" Spacing="12" IsVisible="False">
+                <c:Icone Nome="pasta" Cor="{t:Tema TextoSuave}" WidthRequest="56" HeightRequest="56" />
+                <Label x:Name="VazioTitulo" Style="{StaticResource TituloSecao}" HorizontalTextAlignment="Center" />
+                <Label x:Name="VazioTexto" Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+            <b:AvisoRapido x:Name="Aviso" Margin="16,0,16,24" />
+        </Grid>
+    </Grid>
+</ContentPage>

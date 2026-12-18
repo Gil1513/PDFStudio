@@ -1,3 +1,6 @@
+using PDFStudio.Mobile.Services;
+using PDFStudio.Mobile.Services.Biblioteca;
+
 namespace PDFStudio.Mobile.Frentes;
 
 /// <summary>
@@ -9,5 +12,12 @@ public static class FrenteInicio
 {
     public static void Registrar(IServiceCollection services)
     {
+        services.AddSingleton(_ => Acervo.Atual);
+        services.AddSingleton(sp => new Miniaturas(sp.GetRequiredService<Func<IPageRenderer>>()));
+        services.AddTransient<Pages.ArquivosPage>();
+
+        // Recentes e última página lida: ouvem o visualizador.
+        ViewerActions.DocumentOpened += Acervo.AoAbrir;
+        ViewerActions.DocumentClosed += Acervo.AoFechar;
     }
 }
