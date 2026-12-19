@@ -61,7 +61,8 @@ internal static class ArquivoComSenha
             _campo = new Entry { IsPassword = true, ReturnType = ReturnType.Done, HeightRequest = 48, FontSize = 16 };
             TemaCor.Aplicar(_campo, Entry.TextColorProperty, "Texto");
             TemaCor.Aplicar(_campo, VisualElement.BackgroundColorProperty, "SuperficieElevada");
-            SemanticProperties.SetDescription(_campo, "Senha do PDF");
+            _campo.Placeholder = "Senha do PDF"; // Campo de senha: sem SemanticProperties.Description, que no Android junta o texto digitado à descrição e faria o leitor de tela falar a senha. A dica (Placeholder) já diz o que é o campo.
+            TemaCor.Aplicar(_campo, Entry.PlaceholderColorProperty, "TextoSuave");
             _campo.TextChanged += (_, _) => _erro!.IsVisible = false;
             _campo.Completed += async (_, _) => await ConfirmarAsync();
             pilha.Add(_campo);

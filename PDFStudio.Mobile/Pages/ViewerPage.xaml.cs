@@ -58,9 +58,13 @@ public partial class ViewerPage : ContentPage, IViewerHost
         {
             // Ao voltar de uma tela por cima o Shell reaplica "?path=": o mesmo arquivo já aberto não recarrega (perderia a página e as alterações).
             if (_carregou && value == _caminho) return;
+            // A mesma tela recebendo outro arquivo sem ter saído (ex.: "Abrir o documento assinado/protegido" depois de
+            // "Descartar alterações"): fecha o anterior por inteiro antes, senão o desfazer, a senha e o "Salvar" ficariam
+            // com o histórico do documento antigo.
+            Task fechar = _carregou ? FecharDocumento() : Task.CompletedTask;
             _caminho = value;
             NomeArquivo.Text = Path.GetFileName(value);
-            _ = CarregarAsync();
+            _ = TrocarAsync(fechar);
         }
     }
 
@@ -546,6 +550,13 @@ public partial class ViewerPage : ContentPage, IViewerHost
 
     // ---------------------------------------------------------------- abrir
 
+    private async Task TrocarAsync(Task fecharAnterior)
+    {
+        try { await fecharAnterior; } // o leitor de páginas do arquivo anterior termina de fechar antes de abrir o novo
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+        await CarregarAsync();
+    }
+
     private async Task CarregarAsync()
     {
         string caminho = _caminho!;
@@ -987,6 +998,12 @@ public partial class ViewerPage : ContentPage, IViewerHost
         base.OnNavigatedFrom(args);
         // Uma tela por cima (PushModalAsync: Propriedades, Marcadores…) também chega aqui, mas o documento continua aberto.
         if (Navigation.ModalStack.Count > 0 || (args.DestinationPage is { } destino && Navigation.ModalStack.Contains(destino))) return;
+        _ = FecharDocumento();
+    }
+
+    /// <summary>Esquece o documento aberto (histórico, senha, sessões, cópias temporárias). Devolve a limpeza em segundo plano.</summary>
+    private Task FecharDocumento()
+    {
         if (_carregou) ViewerActions.RaiseClosed(this);
         _comentarios.Reiniciar();
         _carregou = false; // o Shell pode reaproveitar esta tela para outro arquivo (ou o mesmo): aí ela recarrega de verdade
@@ -1002,7 +1019,8 @@ public partial class ViewerPage : ContentPage, IViewerHost
         _copiaExibicao = null;
         var doc = _doc;
         _doc = new DocumentoEditavel();
-        _ = Task.Run(async () =>
+        AtualizarEdicao(); // a tela pode ser reaproveitada para outro arquivo: desfazer/refazer não podem ficar com o estado do anterior
+        return Task.Run(async () =>
         {
             await _renderer.DisposeAsync();
             doc.Dispose(); // depois do renderer: ele pode estar lendo uma versão da cópia de trabalho

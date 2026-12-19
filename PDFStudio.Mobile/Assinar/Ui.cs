@@ -110,7 +110,8 @@ internal static class Ui
         TemaCor.Aplicar(e, Entry.TextColorProperty, "Texto");
         TemaCor.Aplicar(e, Entry.PlaceholderColorProperty, "TextoSuave");
         TemaCor.Aplicar(e, Entry.BackgroundColorProperty, "SuperficieElevada");
-        SemanticProperties.SetDescription(e, descricao);
+        if (senha) e.Placeholder = descricao; // Campo de senha: sem SemanticProperties.Description, que no Android junta o texto digitado à descrição e faria o leitor de tela falar a senha. A dica (Placeholder) já diz o que é o campo.
+        else SemanticProperties.SetDescription(e, descricao);
         return e;
     }
 

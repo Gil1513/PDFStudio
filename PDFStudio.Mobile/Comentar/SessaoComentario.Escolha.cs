@@ -14,6 +14,7 @@ public readonly record struct EscolhaNaPagina(int Pagina, RectF Area)
 public sealed partial class SessaoComentario
 {
     private TaskCompletionSource<EscolhaNaPagina?>? _escolha;
+    private Func<bool>? _voltarAntes; // o "Voltar" de quem pediu a escolha (ex.: sair do modo Assinar), devolvido ao terminar
     private bool _escolhaArea;
     private PointF? _escolhaIni, _escolhaFim;
     private int _escolhaPag = -1;
@@ -62,6 +63,7 @@ public sealed partial class SessaoComentario
         _escolhaArea = area;
         _escolhaIni = _escolhaFim = null;
         _escolhaPag = -1;
+        _voltarAntes = _host.BackHandler;
         _host.BackHandler = () => { TerminarEscolha(null); return true; };
         _host.ShowFloatingBar(BarraDaEscolha(dica));
         return await tcs.Task;
@@ -82,7 +84,8 @@ public sealed partial class SessaoComentario
         _arrastoOrigem = null;
         _arrastoPag = -1;
         if (pagArrasto >= 0 && pagArrasto != pag) Notificar(pagArrasto);
-        _host.BackHandler = null;
+        _host.BackHandler = _voltarAntes;
+        _voltarAntes = null;
         _host.ShowFloatingBar(null);
         Notificar(pag);
         tcs.TrySetResult(resultado);

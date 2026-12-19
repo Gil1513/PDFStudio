@@ -18,7 +18,8 @@ internal static class Controles
     {
         var (caixa, entrada) = Campos.Entrada(valor, dica, teclado);
         entrada.IsPassword = senha;
-        SemanticProperties.SetDescription(entrada, rotulo);
+        if (senha) entrada.Placeholder = rotulo; // Campo de senha: sem SemanticProperties.Description, que no Android junta o texto digitado à descrição e faria o leitor de tela falar a senha. A dica (Placeholder) já diz o que é o campo.
+        else SemanticProperties.SetDescription(entrada, rotulo);
         var pilha = new VerticalStackLayout { Spacing = 4 };
         pilha.Add(Montagem.Rotulo(rotulo));
         pilha.Add(caixa);

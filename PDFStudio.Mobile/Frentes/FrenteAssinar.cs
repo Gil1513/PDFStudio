@@ -20,12 +20,17 @@ public static class FrenteAssinar
 
     private static Task EntrarAsync(IViewerHost host)
     {
-        host.ShowToolbar(new BarraAssinar(host, () =>
+        Task Sair()
         {
+            host.Comentarios.CancelarEscolha();
+            host.BackHandler = null;
             host.ShowSheet(null);
             host.ShowToolbar(null);
             return Task.CompletedTask;
-        }));
+        }
+        // Voltar do Android no modo Assinar sai do modo (como em Comentar e Editar), sem fechar o documento.
+        host.BackHandler = () => { _ = Sair(); return true; };
+        host.ShowToolbar(new BarraAssinar(host, Sair));
         return Task.CompletedTask;
     }
 }

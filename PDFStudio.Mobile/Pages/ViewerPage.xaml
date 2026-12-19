@@ -202,7 +202,8 @@
                     <Label Text="Senha" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema Texto}" />
                     <Entry x:Name="CampoSenha" IsPassword="True" ReturnType="Done" Completed="OnSenhaConfirmar"
                            TextColor="{t:Tema Texto}" BackgroundColor="{t:Tema SuperficieElevada}" HeightRequest="48"
-                           SemanticProperties.Description="Senha do PDF" TextChanged="OnSenhaMudou" />
+                           Placeholder="Senha do PDF" PlaceholderColor="{t:Tema TextoSuave}" TextChanged="OnSenhaMudou" />
+                    <!-- Sem SemanticProperties.Description: no Android ela junta o texto digitado e o leitor de tela falaria a senha. -->
                     <Label x:Name="ErroSenha" IsVisible="False" FontSize="14" TextColor="{t:Tema Perigo}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                         <Button Text="Cancelar" Style="{StaticResource BotaoSecundario}" Clicked="OnSenhaCancelar" />

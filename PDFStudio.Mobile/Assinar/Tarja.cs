@@ -127,7 +127,7 @@ internal sealed class Tarja
         if (_marcas.Count == 0) return;
         int paginas = _marcas.Select(m => m.Area.Page).Distinct().Count();
         bool sim = await Ui.Confirmar(_host, "Aplicar a tarja?",
-            $"{Ui.Plural(_marcas.Count, "área vai", "áreas vão")} ficar cobertas ({Ui.Plural(paginas, "página", "páginas")}), e o que estiver embaixo será apagado do arquivo. " +
+            $"{Ui.Plural(_marcas.Count, "área vai ficar coberta", "áreas vão ficar cobertas")} ({Ui.Plural(paginas, "página", "páginas")}), e o que estiver embaixo será apagado do arquivo. " +
             "Se alguma coisa não puder ser apagada com segurança (por exemplo, uma imagem num formato especial), o app avisa e não altera nada. " +
             "Até salvar, o botão de desfazer volta atrás.", "Aplicar tarja", perigo: true);
         if (!sim) { Mostrar(); return; }
