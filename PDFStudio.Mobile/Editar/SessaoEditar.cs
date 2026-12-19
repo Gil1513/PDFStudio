@@ -36,6 +36,7 @@ internal sealed partial class SessaoEditar
         if (!Ativo) return Task.CompletedTask;
         Ativo = false;
         _host.Comentarios.CancelarEscolha();
+        DesligarContornos();
         _host.BackHandler = null;
         _host.ShowSheet(null);
         _host.ShowToolbar(null);
@@ -56,6 +57,7 @@ internal sealed partial class SessaoEditar
         _selecao.Clear();
         _copiado = null;
         _separadas.Clear();
+        DesligarContornos();
     }
 
     // ------------------------------------------------------------------ peças comuns

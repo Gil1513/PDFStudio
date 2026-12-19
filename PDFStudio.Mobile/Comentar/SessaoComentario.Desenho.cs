@@ -14,11 +14,12 @@ public sealed partial class SessaoComentario
     {
         if (!vp.Valido) return;
         float k = (float)vp.Escala;
+        DesenharContornos(canvas, pagina, k);
         DesenharSelecaoDeTexto(canvas, pagina, k);
         DesenharTracos(canvas, pagina, k);
         DesenharForma(canvas, pagina, k);
         DesenharComentarioSelecionado(canvas, pagina, k);
-        DesenharEscolha(canvas, pagina, k);
+        DesenharEscolha(canvas, pagina, k, vp);
     }
 
     private void DesenharSelecaoDeTexto(ICanvas canvas, int pagina, float k)

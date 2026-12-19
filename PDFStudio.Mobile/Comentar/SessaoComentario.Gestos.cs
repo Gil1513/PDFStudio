@@ -43,7 +43,7 @@ public sealed partial class SessaoComentario
 
     private Modo Classificar(int pagina, PointF pt, PageViewport vp)
     {
-        if (EscolhaCaptura) return Modo.Escolha;
+        if (EscolhaCapturaEm(pagina, pt, vp)) return Modo.Escolha;
         if (_escolha is not null) return Modo.Nenhum; // escolha de ponto: um dedo rola, o toque curto escolhe
         if (_selTexto is { } st && st.Pagina == pagina && AlcaDeTextoProxima(st, pt, vp) is { } alca)
         {
@@ -143,7 +143,7 @@ public sealed partial class SessaoComentario
         switch (modo)
         {
             case Modo.Escolha:
-                EscolhaFim(pagina, pt);
+                EscolhaFim(pagina, pt, vp);
                 return;
             case Modo.Traco:
                 if (_tracoAtual is { Count: >= 2 } t) _tracos.Add(t);

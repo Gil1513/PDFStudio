@@ -59,8 +59,58 @@ internal sealed partial class SessaoEditar
 
     // ------------------------------------------------------------------ escolher
 
+    // ------------------------------------------------------------------ contornos dos blocos (as guias do PC)
+
+    private readonly Dictionary<int, List<ContentBlock>> _contornos = [];
+    private readonly HashSet<int> _lendoContornos = [];
+    private string? _contornosDe;
+
+    /// <summary>Enquanto "Editar texto" está em uso, a camada de cada página mostra o contorno de cada texto e imagem.</summary>
+    private void LigarContornos()
+    {
+        _host.Comentarios.Contornos = ContornosDa;
+        _host.Comentarios.Redesenhar();
+    }
+
+    private void DesligarContornos()
+    {
+        if (_host.Comentarios.Contornos is null) return;
+        _host.Comentarios.Contornos = null;
+        _contornos.Clear();
+        _host.Comentarios.Redesenhar();
+    }
+
+    /// <summary>O documento ou as linhas separadas mudaram: lê de novo.</summary>
+    private void RenovarContornos()
+    {
+        _contornos.Clear();
+        _host.Comentarios.Redesenhar();
+    }
+
+    private IEnumerable<(RectF, bool)>? ContornosDa(int pagina)
+    {
+        if (_contornosDe != _host.CurrentFile) { _contornos.Clear(); _contornosDe = _host.CurrentFile; }
+        if (_contornos.TryGetValue(pagina, out var blocos))
+            return blocos.Select(b => (new RectF((float)b.X, (float)b.Y, (float)b.Width, (float)b.Height),
+                                       pagina == _paginaSel && _selecao.Any(x => Mesmo(x, b))));
+        if (_lendoContornos.Add(pagina)) _ = LerContornosAsync(pagina, _contornosDe);
+        return null;
+    }
+
+    private async Task LerContornosAsync(int pagina, string? arquivo)
+    {
+        try
+        {
+            var blocos = await BlocosDaPagina(pagina);
+            if (arquivo == _host.CurrentFile) { _contornos[pagina] = blocos; _host.Comentarios.Redesenhar(pagina); }
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"PDFStudio: contornos da página {pagina + 1}: {ex.Message}"); }
+        finally { _lendoContornos.Remove(pagina); }
+    }
+
     public async Task EditarBlocosAsync()
     {
+        LigarContornos();
         var e = await EscolherPonto("Toque no texto ou na imagem que quer mudar.");
         if (e is { } escolha) await SelecionarEm(escolha, juntar: false);
     }
@@ -108,6 +158,7 @@ internal sealed partial class SessaoEditar
 
     private async Task MostrarSelecaoAsync()
     {
+        _host.Comentarios.Redesenhar();
         var itens = _selecao.ToList();
         int pagina = _paginaSel;
         bool um = itens.Count == 1;
@@ -130,7 +181,8 @@ internal sealed partial class SessaoEditar
             pilha.Add(Pecas.Linha("editar_texto", "Editar texto", () => EditarTextoAsync(bloco, pagina)));
             if (bloco.Lines.Count > 1) pilha.Add(Pecas.Linha("dividir", "Separar linhas", () => SepararLinhasAsync(bloco, pagina), detalhe: "Cada linha vira um item para mover ou apagar sozinha"));
         }
-        pilha.Add(Pecas.Linha("seta_dir", "Mover", () => MoverAsync(itens, pagina), detalhe: "Toque no novo lugar, em qualquer página"));
+        pilha.Add(Pecas.Linha("seta_dir", "Mover", () => ArrastarAsync(itens, pagina), detalhe: "Arraste com o dedo para o lugar novo"));
+        pilha.Add(Pecas.Linha("seta_dir", "Mover para outra página", () => MoverAsync(itens, pagina), detalhe: "Toque no novo lugar, em qualquer página"));
         pilha.Add(Pecas.Linha("copiar", "Copiar", () => CopiarAsync(itens, pagina)));
         if (_copiado is not null) pilha.Add(Pecas.Linha("novo", "Colar", () => ColarEmAsync(null), detalhe: DescreverCopia()));
         pilha.Add(Pecas.Linha("lixo", "Apagar", () => ApagarAsync(itens, pagina), perigo: true));
@@ -241,6 +293,23 @@ internal sealed partial class SessaoEditar
         return (e, t, b.Max(x => x.Right) - e, b.Max(x => x.Bottom) - t);
     }
 
+    /// <summary>Mover arrastando: a área dos itens acompanha o dedo; ao soltar, grava (mesma página).</summary>
+    private async Task ArrastarAsync(List<ContentBlock> itens, int pagina)
+    {
+        _host.ShowSheet(null);
+        var (esq, topo, larg, alt) = Caixa(itens);
+        var origem = new RectF((float)esq, (float)topo, (float)larg, (float)alt);
+        var r = await _host.Comentarios.EscolherArrastoAsync("Arraste o item para o lugar novo e solte.", pagina, origem);
+        if (Ativo) _host.BackHandler = AoVoltar;
+        if (r is not { } destino) { await MostrarSelecaoAsync(); return; }
+        double dx = destino.Area.X - esq, dy = destino.Area.Y - topo;
+        bool um = itens.Count == 1;
+        bool ok = await Aplicar((i, o) => PdfTextEditor.Move(i, pagina, itens, dx, dy, o), um ? $"Mover {Nome(itens[0])}" : "Mover itens");
+        if (!ok) { await MostrarSelecaoAsync(); return; }
+        _host.ShowMessage((um ? $"{char.ToUpper(Nome(itens[0])[0])}{Nome(itens[0])[1..]} movido" : $"{itens.Count} itens movidos") + ". A formatação continua a mesma.");
+        await ReselecionarAsync(pagina, itens, dx, dy);
+    }
+
     private async Task MoverAsync(List<ContentBlock> itens, int pagina)
     {
         var e = await EscolherPonto("Toque onde o canto de cima, à esquerda, deve ficar. Pode ser em outra página.");
@@ -305,6 +374,7 @@ internal sealed partial class SessaoEditar
         if (!_separadas.TryGetValue(pagina, out var set)) _separadas[pagina] = set = [];
         foreach (var l in bloco.Lines) set.Add(ChaveDaLinha(l));
         _selecao.Clear();
+        RenovarContornos();
         Fechar();
         _host.ShowMessage($"{bloco.Lines.Count} linhas separadas. Agora cada uma é um item.");
         await EditarBlocosAsync();
