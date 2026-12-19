@@ -72,6 +72,20 @@ public sealed partial class SessaoComentario
     /// <summary>Cancela uma escolha em andamento (ex.: o modo que pediu foi fechado).</summary>
     public void CancelarEscolha() => TerminarEscolha(null);
 
+    /// <summary>
+    /// O documento fechou (ou foi trocado) com uma escolha em andamento: esquece a escolha sem retomar quem a pediu.
+    /// Retomar faria a folha do documento antigo (ex.: Tarja) reaparecer por cima do novo, e o "Voltar" guardado é do antigo.
+    /// </summary>
+    private void AbandonarEscolha()
+    {
+        _escolha = null;
+        _voltarAntes = null;
+        _escolhaIni = _escolhaFim = null;
+        _escolhaPag = -1;
+        _arrastoOrigem = null;
+        _arrastoPag = -1;
+    }
+
     private void TerminarEscolha(EscolhaNaPagina? resultado)
     {
         var tcs = _escolha;

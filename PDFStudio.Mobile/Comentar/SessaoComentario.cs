@@ -70,6 +70,7 @@ public sealed partial class SessaoComentario
     /// <summary>O visualizador fechou o documento.</summary>
     public void Reiniciar()
     {
+        AbandonarEscolha();
         Ativo = false;
         Ferramenta = Ferramenta.Ler;
         _host.BackHandler = null;
