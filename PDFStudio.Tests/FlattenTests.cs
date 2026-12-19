@@ -111,6 +111,24 @@ public class FlattenTests
     }
 
     [Fact]
+    public void SignatureAppearance_IsDrawnOnlyWhenAskedFor()
+    {
+        string dir = TestPdfs.TempDir();
+        string input = TestPdfs.Create(Path.Combine(dir, "doc.pdf"), 1);
+        AddField(input, "assinatura", "Assinado por Ana", signature: true);
+
+        string normal = Path.Combine(dir, "normal.pdf");
+        PdfFlatten.Apply(input, normal); // o padrão não mexe em assinaturas
+        Assert.Equal(["/Widget"], TestPdfs.AnnotationSubtypes(normal));
+        Assert.DoesNotContain("AssinadoporAna", PageText(normal).Replace(" ", ""));
+
+        string exibicao = Path.Combine(dir, "exibicao.pdf"); // cópia só para mostrar na tela
+        PdfFlatten.Apply(input, exibicao, comments: true, fields: true, signatures: true);
+        Assert.Empty(TestPdfs.AnnotationSubtypes(exibicao));
+        Assert.Contains("AssinadoporAna", PageText(exibicao).Replace(" ", ""));
+    }
+
+    [Fact]
     public void OnlyComments_KeepsTheFormFields()
     {
         string dir = TestPdfs.TempDir();

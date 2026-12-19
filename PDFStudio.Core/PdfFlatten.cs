@@ -18,9 +18,13 @@ public sealed record FlattenResult(int Comments, int Fields, int WithoutAppearan
 /// </summary>
 public static class PdfFlatten
 {
-    public static FlattenResult Apply(string input, string output, bool comments = true, bool fields = true)
+    /// <param name="signatures">
+    /// Também desenha a aparência das assinaturas digitais na página. É só para <b>mostrar</b> (o leitor do Android não desenha anotações):
+    /// o arquivo gerado deixa de valer como documento assinado e nunca deve ser gravado como resultado de uma ferramenta.
+    /// </param>
+    public static FlattenResult Apply(string input, string output, bool comments = true, bool fields = true, bool signatures = false)
     {
-        if (!comments && !fields) throw new ArgumentException("Escolha o que achatar: comentários, campos ou os dois.");
+        if (!comments && !fields && !signatures) throw new ArgumentException("Escolha o que achatar: comentários, campos ou os dois.");
         int flatComments = 0, flatFields = 0, without = 0;
         PdfAnnotations.Edit(input, output, doc =>
         {
@@ -34,7 +38,7 @@ public static class PdfFlatten
                     string subtype = annot.Elements.GetName("/Subtype");
                     bool widget = subtype == "/Widget";
                     if (subtype == "/Link") continue;
-                    if (widget ? !fields || IsSignature(annot) : !comments) continue;
+                    if (widget ? (IsSignature(annot) ? !signatures : !fields) : !comments) continue;
                     remove.Add(annot);
                     if (subtype == "/Popup") continue; // a janelinha do comentário: sai junto, sem desenho
                     int flags = annot.Elements.GetInteger("/F");
