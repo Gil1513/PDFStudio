@@ -31,6 +31,7 @@ public partial class FerramentasPage : ContentPage
                 case "Fotos em PDF": await ImagensParaPdf.CriarDeImagensAsync(this, camera: false); break;
                 case "Juntar PDFs": await Organizar.FerramentasOrganizar.JuntarArquivosAsync(this); break;
                 case "Dividir PDF": await Organizar.FerramentasOrganizar.DividirArquivoAsync(this); break;
+                case "Lote": await Lote.LotePage.AbrirAsync(this); break;
                 default: await DisplayAlertAsync(nome, "Chega numa próxima versão.", "OK"); break;
             }
         }
@@ -50,6 +51,9 @@ public partial class FerramentasPage : ContentPage
     {
         string? caminho = await IPlatformApplication.Current!.Services.GetRequiredService<IFileService>().PickPdfAsync();
         if (caminho is null) return;
-        await ferramenta(this, caminho);
+        // PDF com senha: pede a senha e segue com uma cópia sem senha (o resultado sai sem senha).
+        string? legivel = await ArquivoComSenha.PrepararAsync(this, caminho);
+        if (legivel is null) return;
+        await ferramenta(this, legivel);
     }
 }

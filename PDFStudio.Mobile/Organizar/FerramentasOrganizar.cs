@@ -31,6 +31,9 @@ public static class FerramentasOrganizar
         var arquivos = IPlatformApplication.Current!.Services.GetRequiredService<IFileService>();
         string? caminho = await arquivos.PickPdfAsync();
         if (caminho is null) return;
-        await DividirPage.AbrirAsync(origem, caminho, Path.GetFileName(caminho), []);
+        string nome = Path.GetFileName(caminho);
+        string? legivel = await ArquivoComSenha.PrepararAsync(origem, caminho, nome); // com senha: pede e divide uma cópia sem senha
+        if (legivel is null) return;
+        await DividirPage.AbrirAsync(origem, legivel, nome, []);
     }
 }

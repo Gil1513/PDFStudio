@@ -92,11 +92,12 @@ internal sealed class JuntarPage : ContentPage
         _ocupado.IsVisible = true;
         try
         {
-            if (await Task.Run(() => Campos.TemSenha(caminho)))
-            {
-                await DisplayAlertAsync("Não foi possível usar este PDF", Campos.AvisoSenha, "OK");
-                return;
-            }
+            // PDF com senha: pede a senha e entra na lista uma cópia sem senha (o PDF juntado sai sem senha).
+            _ocupado.IsVisible = false;
+            string? legivel = await ArquivoComSenha.PrepararAsync(this, caminho);
+            _ocupado.IsVisible = true;
+            if (legivel is null) return;
+            caminho = legivel;
             int paginas = await Task.Run(() => PdfOperations.GetPageCount(caminho));
             _lista.Add(new Arq(caminho, Path.GetFileName(caminho), paginas));
             Montar();
