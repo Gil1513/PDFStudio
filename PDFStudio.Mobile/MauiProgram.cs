@@ -9,6 +9,7 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
+        RolagemDoCampo.Registrar();
 
         builder.Services.AddSingleton<IFileService, AndroidFileService>();
         // Um renderer por documento aberto. Fábrica em vez de AddTransient: o contêiner guardaria o objeto (IAsyncDisposable)
