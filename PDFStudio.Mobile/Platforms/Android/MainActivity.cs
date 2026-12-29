@@ -84,6 +84,16 @@ public class MainActivity : MauiAppCompatActivity
     private static void ReceberDe(Intent? intent)
     {
         if (intent is null) return;
+#if DEBUG
+        // Gancho de teste (adb shell am start --es debug_update_manifest <URL https do manifesto>; "limpar" desfaz).
+        if (intent.GetStringExtra("debug_update_manifest") is { Length: > 0 } manifesto)
+        {
+            if (manifesto == "limpar") Preferences.Default.Remove("debug_atualizacao_manifesto");
+            else Preferences.Default.Set("debug_atualizacao_manifesto", manifesto);
+            Preferences.Default.Remove(PDFStudio.Mobile.Services.Atualizacao.FonteDaAtualizacao.ChaveUltimaBusca);
+            Preferences.Default.Remove(PDFStudio.Mobile.Services.Atualizacao.FonteDaAtualizacao.ChaveRecusada);
+        }
+#endif
 
         if (intent.Action == Intent.ActionView && intent.Data is { } uri)
         {

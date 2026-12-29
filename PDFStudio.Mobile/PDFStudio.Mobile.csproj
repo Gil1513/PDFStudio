@@ -12,8 +12,8 @@
 
 		<ApplicationTitle>PDF Studio</ApplicationTitle>
 		<ApplicationId>io.github.gil1513.pdfstudio</ApplicationId>
-		<ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>0.2</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 
 		<SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 	</PropertyGroup>

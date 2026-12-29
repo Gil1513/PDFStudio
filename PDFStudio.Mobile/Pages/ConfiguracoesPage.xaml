@@ -58,6 +58,34 @@
                     <r:LinhaAcao x:Name="LinhaFontes" Icone="fonte" Texto="Fontes do app" Legenda="Contando as famílias…" ComSeta="True" Tocada="OnFontes" />
                 </Border>
 
+                <Label Text="Atualizações" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
+                <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="16,12">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label x:Name="TextoVersaoInstalada" Style="{StaticResource Corpo}" />
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                            <Label Text="Procurar ao abrir o app" Style="{StaticResource Corpo}" VerticalOptions="Center" />
+                            <Switch x:Name="ChaveAuto" Grid.Column="1" VerticalOptions="Center" OnColor="{t:Tema Acao}"
+                                    SemanticProperties.Description="Procurar atualização ao abrir o app" Toggled="OnAutoAlterado" />
+                        </Grid>
+                        <Button x:Name="BotaoProcurar" Text="Procurar atualização" Style="{StaticResource BotaoSecundario}" MinimumHeightRequest="48"
+                                SemanticProperties.Description="Procurar atualização" Clicked="OnProcurar" />
+                        <Label x:Name="EstadoAtualizacao" Style="{StaticResource Legenda}" IsVisible="False" SemanticProperties.Description="Situação da atualização" />
+                        <VerticalStackLayout x:Name="CaixaNova" Spacing="8" IsVisible="False">
+                            <Label x:Name="TituloNova" Style="{StaticResource Corpo}" FontAttributes="Bold" />
+                            <Label x:Name="NotasNova" Style="{StaticResource Legenda}" />
+                            <Button x:Name="BotaoBaixar" Text="Baixar e instalar" Style="{StaticResource BotaoPrimario}" MinimumHeightRequest="48"
+                                    SemanticProperties.Description="Baixar e instalar a versão nova" Clicked="OnBaixar" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout x:Name="CaixaProgresso" Spacing="8" IsVisible="False">
+                            <ProgressBar x:Name="Barra" ProgressColor="{t:Tema Acao}" />
+                            <Label x:Name="TextoProgresso" Style="{StaticResource Legenda}" HorizontalTextAlignment="Center" />
+                            <Button Text="Cancelar" Style="{StaticResource BotaoSecundario}" MinimumHeightRequest="48"
+                                    SemanticProperties.Description="Cancelar o download" Clicked="OnCancelar" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
                 <Label Text="Sobre" FontSize="13" FontAttributes="Bold" TextColor="{t:Tema TextoSuave}" Margin="4,12,0,0" SemanticProperties.HeadingLevel="Level2" />
                 <Border StrokeThickness="1" Stroke="{t:Tema Borda}" BackgroundColor="{t:Tema Superficie}" Padding="0">
                     <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>

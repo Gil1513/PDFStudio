@@ -3,6 +3,8 @@
 	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:largeHeap="true"></application>
 	<!-- Baixar fontes do Google Fontes (só quando a pessoa toca em "Baixar fonte") -->
 	<uses-permission android:name="android.permission.INTERNET" />
+	<!-- Atualizar o app: abrir o instalador do Android com o APK baixado (a pessoa confirma a instalação) -->
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 	<!-- Tirar foto com a câmera (Fotos em PDF): o Android 11+ só deixa chamar o app de câmera se ele for declarado aqui -->
 	<queries>
 		<intent>

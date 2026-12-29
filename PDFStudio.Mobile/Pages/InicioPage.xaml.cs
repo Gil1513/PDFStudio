@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using PDFStudio.Mobile.Services;
+using PDFStudio.Mobile.Services.Atualizacao;
 using PDFStudio.Mobile.Services.Biblioteca;
 
 namespace PDFStudio.Mobile.Pages;
@@ -10,6 +11,7 @@ public partial class InicioPage : ContentPage
     private readonly Miniaturas _miniaturas;
     private readonly AcoesDocumento _acoes;
     private CancellationTokenSource? _carga;
+    private static bool _buscouNestaExecucao;
 
     public InicioPage(IFileService arquivos, Acervo acervo, Miniaturas miniaturas)
     {
@@ -25,6 +27,35 @@ public partial class InicioPage : ContentPage
         base.OnAppearing();
         await Navegacao.ProcessarPendenteAsync(); // "Abrir com" que chegou antes de a tela existir
         await RecarregarAsync();
+        _ = BuscarAtualizacaoAsync();
+    }
+
+    /// <summary>Uma vez por execução, em segundo plano e sem mostrar erro: avisa se há versão nova que a pessoa ainda não recusou.</summary>
+    private async Task BuscarAtualizacaoAsync()
+    {
+        if (_buscouNestaExecucao) return;
+        _buscouNestaExecucao = true;
+        try
+        {
+            Atualizador.LimparAntigos();
+            if (!Preferences.Default.Get(FonteDaAtualizacao.ChaveAutomatica, true) || !FonteDaAtualizacao.Configurada) return;
+
+            string ultima = Preferences.Default.Get(FonteDaAtualizacao.ChaveUltimaBusca, "");
+            if (DateTime.TryParse(ultima, null, System.Globalization.DateTimeStyles.RoundtripKind, out var quando)
+                && DateTime.UtcNow - quando.ToUniversalTime() < TimeSpan.FromHours(12)) return;
+
+            var nova = await Atualizador.ProcurarAsync(CancellationToken.None);
+            if (nova is null || nova.Codigo == Preferences.Default.Get(FonteDaAtualizacao.ChaveRecusada, 0)) return;
+
+            string notas = nova.Notas.Length > 0 ? $"\n\n{nova.Notas}" : "";
+            bool atualizar = await DisplayAlertAsync("Nova versão do PDF Studio", $"A versão {nova.Versao} está disponível.{notas}", "Atualizar", "Agora não");
+            if (atualizar) await Shell.Current.GoToAsync("configuracoes?atualizar=1");
+            else Preferences.Default.Set(FonteDaAtualizacao.ChaveRecusada, nova.Codigo);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex); // sem internet, Drive fora do ar etc.: a busca automática fica quieta
+        }
     }
 
     protected override void OnDisappearing()
